@@ -9,6 +9,7 @@ example_dictionary = {
     "name": "Example",
     "age": 24
 }
+
 print(example_dictionary, type(example_dictionary))
 print(example_dictionary["name"])
 print(example_dictionary.get("name"))
@@ -27,7 +28,7 @@ int_dict = {
 keys = example_dictionary.keys()
 values = example_dictionary.values()
 print(keys, values)
-example_dictionary["isEligibleForVote"] = True 
+example_dictionary["isEligibleForVote"] = True
 print(keys, values)
 
 # Get all items 
@@ -66,10 +67,16 @@ copy_dictionary = constructor_dictionary.copy()
 # Nested dictionary
 nested_dictionary = {
     "employeeDetails": {
-        "name": "XYZ", 
+        "name": {
+            "first_name": "",
+            "last_name": ""
+        }, 
         "position": "Software developer"
     },
     "company": "XYZ"
 }
 
+
 print("Employee details", nested_dictionary["employeeDetails"]["name"])
+
+    

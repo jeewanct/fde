@@ -7,11 +7,20 @@ function_name()
 
 
 # Parameters
-def function_with_parameter(name = "Test"): # Parameter
+def function_with_parameter(name): # Parameter
     print(f"Name is {name}")
 
 function_with_parameter("Jeevan Chandra Tiwari") # Positional Arguments
 function_with_parameter(name = "Jeevan Chandra Tiwari") # Keyword Arguments 
+
+
+# default parameter value 
+def default_parameter(index = 0):
+    marks = [20, 30, 50, 70]
+    return marks[index]
+
+default_parameter()
+default_parameter(index = 1)
 
 # Positional only argument 
 def position_argument_function(name, /):
@@ -25,7 +34,7 @@ def keyword_argument_function(*, name):
 
 # keyword_argument_function("Jeevan Tiwari")
 
-def combining_both_function(name, age, / ,*,  marks):
+def combining_both_function(rest,/,*, name, age,  marks):
     print("Mixing of parameters")
 
 

@@ -10,3 +10,7 @@ else:
 # pass statement - if there is no code right now just right pass
 if name == "Morz":
     pass 
+elif name == "Siz":
+    print("Name is Sia")
+else:
+    print("Name is nothing")
