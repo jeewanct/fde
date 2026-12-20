@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Python Basics Quiz</title>
+  <style>
+    :root {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172033;
+      background: #f5f7fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --ink: #172033;
+      --muted: #64718a;
+      --line: #e2e8f1;
+      --blue: #315fe8;
+      --blue-dark: #244bc0;
+      --green: #18764f;
+      --red: #b43e4b;
+      --surface: #fff;
+    }
+
+    * { box-sizing: border-box; }
+    body { min-width: 320px; margin: 0; }
+    button { font: inherit; cursor: pointer; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px max(22px, calc((100% - 980px) / 2));
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .brand-mark {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border-radius: 13px;
+      color: white;
+      background: #315fe8;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .brand-title { font-weight: 750; letter-spacing: -.025em; }
+    .brand-caption { margin-top: 2px; color: var(--muted); font-size: 12px; }
+
+    main { width: min(940px, calc(100% - 32px)); margin: 38px auto 70px; }
+    .hero { margin-bottom: 24px; }
+    .eyebrow { color: var(--blue); font-size: 12px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 7px 0 8px; font-size: clamp(30px, 5vw, 42px); letter-spacing: -.045em; }
+    .hero-copy { max-width: 660px; margin: 0; color: var(--muted); line-height: 1.65; }
+
+    .progress-card, .question-card, .result-card {
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      box-shadow: 0 9px 28px rgb(34 49 82 / 4%);
+    }
+    .progress-card { margin-bottom: 18px; padding: 18px 20px; }
+    .progress-row { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 11px; color: var(--muted); font-size: 13px; }
+    .progress-track { height: 8px; overflow: hidden; border-radius: 99px; background: #e9edf5; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: var(--blue); transition: width .2s ease; }
+
+    .question-card { margin: 13px 0; padding: 20px; }
+    .question-card.is-correct { border-color: #9bd5bb; }
+    .question-card.is-incorrect { border-color: #e8a9af; }
+    fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    legend { width: 100%; margin-bottom: 15px; font-size: 16px; font-weight: 700; line-height: 1.5; }
+    .question-number { display: inline-block; margin-right: 7px; color: var(--blue); font-size: 12px; font-weight: 800; }
+    .topic-tag { display: block; margin-bottom: 6px; color: #78849a; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+    .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .answer {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-height: 44px;
+      padding: 11px 12px;
+      border: 1px solid #e3e8f0;
+      border-radius: 10px;
+      color: #3a465d;
+      background: #fff;
+      cursor: pointer;
+      line-height: 1.4;
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .answer:hover { border-color: #aab9ee; background: #f8f9ff; }
+    .answer input { flex: 0 0 auto; margin: 2px 0 0; accent-color: var(--blue); }
+    .answer.is-right { border-color: #80c6a5; color: #176444; background: #f0faf5; }
+    .answer.is-wrong { border-color: #df929a; color: #9c2d3a; background: #fff4f4; }
+    .feedback { margin: 14px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .feedback[hidden] { display: none; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+    .button {
+      min-height: 44px;
+      padding: 0 17px;
+      border: 0;
+      border-radius: 10px;
+      color: white;
+      background: var(--blue);
+      font-weight: 700;
+    }
+    .button:hover { background: var(--blue-dark); }
+    .button.secondary { color: #34415a; background: #e9edf5; }
+    .button.secondary:hover { background: #dde4ef; }
+    .button:disabled { cursor: default; opacity: .6; }
+
+    .result-card { margin: 22px 0; padding: 22px; }
+    .result-card[hidden] { display: none; }
+    .result-top { display: flex; align-items: center; gap: 16px; }
+    .score-badge {
+      display: grid;
+      flex: 0 0 68px;
+      width: 68px;
+      height: 68px;
+      place-items: center;
+      border-radius: 20px;
+      color: #244bc0;
+      background: #edf1ff;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .result-card h2 { margin: 0 0 5px; font-size: 21px; letter-spacing: -.03em; }
+    .result-summary { margin: 0; color: var(--muted); line-height: 1.5; }
+    .result-note { margin: 17px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: #536078; font-size: 13px; line-height: 1.55; }
+    footer { padding: 12px 0; color: var(--muted); font-size: 12px; text-align: center; }
+
+    @media (max-width: 620px) {
+      main { margin-top: 27px; }
+      .question-card { padding: 16px; }
+      .answers { grid-template-columns: 1fr; }
+      .progress-card { padding: 15px; }
+      .result-card { padding: 17px; }
+      .score-badge { flex-basis: 58px; width: 58px; height: 58px; border-radius: 17px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand-mark" aria-hidden="true">Py</span>
+    <div>
+      <div class="brand-title">Python learning</div>
+      <div class="brand-caption">Basics checkpoint</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="pageTitle">
+      <div class="eyebrow">Knowledge check · 14 lessons</div>
+      <h1 id="pageTitle">Python Basics Quiz</h1>
+      <p class="hero-copy">Review the ideas from the Basics lessons, from variables and collections to loops and functions. Choose one answer for each question, then submit to see your score and explanations.</p>
+    </section>
+
+    <section class="progress-card" aria-label="Quiz progress">
+      <div class="progress-row">
+        <span id="answeredCount">0 answered</span>
+        <span id="totalCount">29 questions</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Questions answered" aria-valuemin="0" aria-valuemax="29" aria-valuenow="0">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <form id="quizForm">
+      <div id="questionList"></div>
+      <div class="actions">
+        <button class="button" id="submitButton" type="submit">Submit answers</button>
+        <button class="button secondary" id="restartButton" type="button" hidden>Try again</button>
+      </div>
+    </form>
+
+    <section class="result-card" id="resultCard" aria-live="polite" tabindex="-1" hidden>
+      <div class="result-top">
+        <div class="score-badge" id="scoreBadge">0/29</div>
+        <div>
+          <h2 id="resultTitle">Your result</h2>
+          <p class="result-summary" id="resultSummary"></p>
+        </div>
+      </div>
+      <p class="result-note" id="resultNote"></p>
+    </section>
+
+    <footer>Questions are based on the examples in the Python/Basics lessons.</footer>
+  </main>
+
+  <script>
+    const questions = [
+      {
+        topic: "1 · Introduction",
+        prompt: "Who created Python?",
+        options: ["Guido van Rossum", "Dennis Ritchie", "James Gosling", "Brendan Eich"],
+        answer: 0,
+        explanation: "Python was created by Guido van Rossum and first released in 1991."
+      },
+      {
+        topic: "1 · Introduction",
+        prompt: "Which file extension is normally used for a Python source file?",
+        options: [".py", ".pt", ".python", ".p"],
+        answer: 0,
+        explanation: "Python source files conventionally use the .py extension."
+      },
+      {
+        topic: "2 · Syntax and indentation",
+        prompt: "What does indentation tell Python?",
+        options: ["Which statements belong to a code block", "The type of a variable", "Where a comment ends", "The order imports run"],
+        answer: 0,
+        explanation: "Python uses leading whitespace to define the statements inside blocks such as if statements and functions."
+      },
+      {
+        topic: "2 · Syntax and indentation",
+        prompt: "What is the common indentation convention shown in the lesson?",
+        options: ["Four spaces", "One tab only", "Two spaces exactly", "No indentation"],
+        answer: 0,
+        explanation: "Four spaces is the common convention; statements in the same block should use consistent indentation."
+      },
+      {
+        topic: "3 · Variables",
+        prompt: "After `age = 21` and then `age = \"Sam\"`, what type does `age` have?",
+        options: ["str", "int", "float", "bool"],
+        answer: 0,
+        explanation: "Python variables can be rebound to values of another type. The current value \"Sam\" is a string."
+      },
+      {
+        topic: "3 · Variables",
+        prompt: "Are `small` and `Small` the same variable name in Python?",
+        options: ["No, names are case-sensitive", "Yes, capitalization is ignored", "Only inside functions", "Only when values are numbers"],
+        answer: 0,
+        explanation: "Python is case-sensitive, so `small` and `Small` refer to distinct names."
+      },
+      {
+        topic: "4 · Data types",
+        prompt: "What data type is `{\"name\": \"John\", \"age\": 36}`?",
+        options: ["dict", "list", "tuple", "set"],
+        answer: 0,
+        explanation: "A dictionary stores key-value pairs, such as the `name` and `age` entries."
+      },
+      {
+        topic: "4 · Data types",
+        prompt: "What is the type of the value `b\"Hello\"`?",
+        options: ["bytes", "str", "bytearray", "memoryview"],
+        answer: 0,
+        explanation: "A bytes literal uses the `b` prefix and has type `bytes`."
+      },
+      {
+        topic: "5 · Strings",
+        prompt: "What does `\"Python\"[-1]` return?",
+        options: ["\"n\"", "\"P\"", "\"o\"", "An error"],
+        answer: 0,
+        explanation: "Index `-1` selects the last character in a string."
+      },
+      {
+        topic: "5 · Strings",
+        prompt: "What does `\"Python\"[0:3]` return?",
+        options: ["\"Pyt\"", "\"Pyth\"", "\"yth\"", "\"Python\""],
+        answer: 0,
+        explanation: "A slice includes the start index and stops before the end index, so indexes 0, 1, and 2 are returned."
+      },
+      {
+        topic: "6 · Operators",
+        prompt: "What is the result of `100 + 5 * 3`?",
+        options: ["115", "315", "105", "305"],
+        answer: 0,
+        explanation: "Multiplication has higher precedence than addition: 5 × 3 is 15, then 100 + 15 is 115."
+      },
+      {
+        topic: "6 · Operators",
+        prompt: "What does the `is` operator test?",
+        options: ["Whether two references are the same object", "Whether two values are equal", "Whether a value is in a list", "Whether both values are strings"],
+        answer: 0,
+        explanation: "`is` checks object identity. Use `==` to compare values for equality."
+      },
+      {
+        topic: "7 · Lists",
+        prompt: "What does `items.pop()` do when no index is provided?",
+        options: ["Removes and returns the last item", "Removes the first item", "Clears the whole list", "Returns a copy of the list"],
+        answer: 0,
+        explanation: "`pop()` defaults to the last index, removes that item, and returns it."
+      },
+      {
+        topic: "7 · Lists",
+        prompt: "What list is created by `[x * x for x in [1, 2, 3]]`?",
+        options: ["[1, 4, 9]", "[2, 4, 6]", "[1, 2, 3]", "[1, 8, 27]"],
+        answer: 0,
+        explanation: "The comprehension squares each item: 1×1, 2×2, and 3×3."
+      },
+      {
+        topic: "8 · Tuples",
+        prompt: "Which expression creates a one-element tuple?",
+        options: ["(1,)", "(1)", "[1]", "{1}"],
+        answer: 0,
+        explanation: "The trailing comma makes it a tuple. `(1)` is just the integer 1 in parentheses."
+      },
+      {
+        topic: "8 · Tuples",
+        prompt: "How can you make a changed version of a tuple?",
+        options: ["Convert it to a list, change the list, then convert it back", "Assign to a tuple index directly", "Call `tuple.update()`", "Use `append()` on the tuple"],
+        answer: 0,
+        explanation: "Tuples cannot be changed in place; the lesson converts the tuple to a list, edits it, and converts it back."
+      },
+      {
+        topic: "9 · Sets",
+        prompt: "What happens to duplicate values when building a set?",
+        options: ["Duplicates are removed", "Duplicates are kept in order", "The set becomes a list", "Python raises an error"],
+        answer: 0,
+        explanation: "A set contains unique elements, so repeated values appear only once."
+      },
+      {
+        topic: "9 · Sets",
+        prompt: "What is `{1, 2, 3} & {3, 4}`?",
+        options: ["{3}", "{1, 2, 3, 4}", "{1, 2}", "{4}"],
+        answer: 0,
+        explanation: "The `&` operator computes set intersection: values present in both sets."
+      },
+      {
+        topic: "10 · Dictionaries",
+        prompt: "What does `dictionary.get(\"missing\")` return when the key is absent and no default is supplied?",
+        options: ["None", "0", "An empty string", "KeyError"],
+        answer: 0,
+        explanation: "`get()` returns `None` for a missing key unless you provide another default value."
+      },
+      {
+        topic: "10 · Dictionaries",
+        prompt: "What does `dictionary.popitem()` remove in modern Python dictionaries?",
+        options: ["The most recently added item", "The first item alphabetically", "A random item", "Every item"],
+        answer: 0,
+        explanation: "Dictionaries preserve insertion order, and `popitem()` removes the last inserted key-value pair."
+      },
+      {
+        topic: "11 · If, elif, else",
+        prompt: "What does the `pass` statement do?",
+        options: ["Nothing; it acts as a placeholder statement", "Skips to the next loop iteration", "Stops the program", "Repeats the previous block"],
+        answer: 0,
+        explanation: "`pass` performs no action and can fill a block where code will be added later."
+      },
+      {
+        topic: "11 · If, elif, else",
+        prompt: "In an `if` / `elif` / `else` chain, when does `else` run?",
+        options: ["When none of the preceding conditions are true", "Every time after `if`", "Only when all conditions are true", "Before `elif`"],
+        answer: 0,
+        explanation: "`else` is the fallback branch when the `if` and all `elif` conditions are false."
+      },
+      {
+        topic: "12 · Match",
+        prompt: "Which Python version introduced the `match` statement?",
+        options: ["Python 3.10", "Python 3.6", "Python 2.7", "Python 3.12"],
+        answer: 0,
+        explanation: "Structural pattern matching with `match` and `case` was introduced in Python 3.10."
+      },
+      {
+        topic: "12 · Match",
+        prompt: "What does `case _:` commonly represent?",
+        options: ["A catch-all case", "A syntax error", "A private variable", "A case that matches only `None`"],
+        answer: 0,
+        explanation: "The underscore pattern matches any value and is commonly used as the default case."
+      },
+      {
+        topic: "13 · While loops",
+        prompt: "Starting with `loop = 1`, what values are printed by `while loop < 5: print(loop); loop += 1`?",
+        options: ["1, 2, 3, 4", "1, 2, 3, 4, 5", "0, 1, 2, 3, 4", "5 only"],
+        answer: 0,
+        explanation: "The condition is checked before each iteration, so the loop stops when `loop` reaches 5."
+      },
+      {
+        topic: "13 · While loops",
+        prompt: "When does a `while` loop's `else` block run?",
+        options: ["When the loop finishes normally because its condition becomes false", "Only when the loop has zero iterations", "Whenever the loop contains `continue`", "Only after a `break`"],
+        answer: 0,
+        explanation: "A loop's `else` runs after normal completion; it is skipped if the loop exits with `break`."
+      },
+      {
+        topic: "14 · Functions",
+        prompt: "Given `marks = [20, 30, 50]` and `def get_mark(index=0): return marks[index]`, what does `get_mark()` return?",
+        options: ["20", "30", "50", "None"],
+        answer: 0,
+        explanation: "The default index is 0, so the function returns the first value in the list."
+      },
+      {
+        topic: "14 · Functions",
+        prompt: "What do `*args` and `**kwargs` collect?",
+        options: ["Extra positional arguments as a tuple, and extra keyword arguments as a dictionary", "Both as lists", "Both as dictionaries", "Extra keyword arguments as a tuple, positional arguments as a dictionary"],
+        answer: 0,
+        explanation: "`*args` gathers extra positional arguments into a tuple; `**kwargs` gathers extra keyword arguments into a dictionary."
+      },
+      {
+        topic: "14 · Functions",
+        prompt: "In a function definition, what does `/` mark?",
+        options: ["Parameters before it are positional-only", "Parameters after it are keyword-only", "All parameters are optional", "The function returns a float"],
+        answer: 0,
+        explanation: "A slash marks preceding parameters as positional-only. A bare `*` marks following parameters as keyword-only."
+      }
+    ];
+
+    const form = document.querySelector("#quizForm");
+    const questionList = document.querySelector("#questionList");
+    const resultCard = document.querySelector("#resultCard");
+    const progressTrack = document.querySelector(".progress-track");
+    const progressFill = document.querySelector("#progressFill");
+    const answeredCount = document.querySelector("#answeredCount");
+    const totalCount = document.querySelector("#totalCount");
+    const submitButton = document.querySelector("#submitButton");
+    const restartButton = document.querySelector("#restartButton");
+    const questionElements = new Map();
+
+    totalCount.textContent = `${questions.length} questions`;
+    progressTrack.setAttribute("aria-valuemax", String(questions.length));
+
+    for (const [index, question] of questions.entries()) {
+      const card = document.createElement("article");
+      card.className = "question-card";
+      const fieldset = document.createElement("fieldset");
+      const legend = document.createElement("legend");
+      const topic = document.createElement("span");
+      topic.className = "topic-tag";
+      topic.textContent = question.topic;
+      const prompt = document.createElement("span");
+      const number = document.createElement("span");
+      number.className = "question-number";
+      number.textContent = `Q${index + 1}`;
+      const promptText = document.createElement("span");
+      promptText.textContent = question.prompt;
+      prompt.append(number, promptText);
+      legend.append(topic, prompt);
+      fieldset.append(legend);
+
+      const answers = document.createElement("div");
+      answers.className = "answers";
+      const answerLabels = [];
+      question.options.forEach((option, optionIndex) => {
+        const label = document.createElement("label");
+        label.className = "answer";
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = question.id = `question-${index}`;
+        input.value = String(optionIndex);
+        input.addEventListener("change", updateProgress);
+        const text = document.createElement("span");
+        text.textContent = option;
+        label.append(input, text);
+        answers.append(label);
+        answerLabels.push(label);
+      });
+
+      const feedback = document.createElement("p");
+      feedback.className = "feedback";
+      feedback.hidden = true;
+      fieldset.append(answers, feedback);
+      card.append(fieldset);
+      questionList.append(card);
+      questionElements.set(question.id, { card, feedback, answerLabels });
+    }
+
+    function updateProgress() {
+      const answered = new FormData(form).keys();
+      const count = new Set(answered).size;
+      answeredCount.textContent = `${count} of ${questions.length} answered`;
+      progressFill.style.width = `${(count / questions.length) * 100}%`;
+      progressTrack.setAttribute("aria-valuenow", String(count));
+    }
+
+    function submitQuiz(event) {
+      event.preventDefault();
+      const responses = new FormData(form);
+      let correctCount = 0;
+      let answered = 0;
+
+      for (const question of questions) {
+        const selected = responses.get(question.id);
+        const result = questionElements.get(question.id);
+        result.card.classList.remove("is-correct", "is-incorrect");
+        result.answerLabels.forEach((label) => label.classList.remove("is-right", "is-wrong"));
+
+        const correctLabel = result.answerLabels[question.answer];
+        correctLabel.classList.add("is-right");
+        if (selected !== null) {
+          answered += 1;
+          if (Number(selected) === question.answer) {
+            correctCount += 1;
+            result.card.classList.add("is-correct");
+          } else {
+            result.card.classList.add("is-incorrect");
+            result.answerLabels[Number(selected)].classList.add("is-wrong");
+          }
+        } else {
+          result.card.classList.add("is-incorrect");
+        }
+
+        const correctAnswer = question.options[question.answer];
+        result.feedback.textContent = `Correct answer: ${correctAnswer}. ${question.explanation}`;
+        result.feedback.hidden = false;
+      }
+
+      const percentage = Math.round((correctCount / questions.length) * 100);
+      document.querySelector("#scoreBadge").textContent = `${correctCount}/${questions.length}`;
+      document.querySelector("#resultTitle").textContent =
+        percentage === 100 ? "Perfect score!" :
+        percentage >= 80 ? "Great work!" :
+        percentage >= 50 ? "Good start!" : "Keep practicing!";
+      document.querySelector("#resultSummary").textContent =
+        `You got ${correctCount} out of ${questions.length} correct (${percentage}%).`;
+      const unanswered = questions.length - answered;
+      document.querySelector("#resultNote").textContent = unanswered
+        ? `${unanswered} unanswered ${unanswered === 1 ? "question was" : "questions were"} counted as incorrect. Correct answers and explanations are shown below each question.`
+        : "Correct answers and explanations are shown below each question.";
+      resultCard.hidden = false;
+      submitButton.disabled = true;
+      restartButton.hidden = false;
+      resultCard.focus();
+    }
+
+    function restartQuiz() {
+      form.reset();
+      for (const { card, feedback, answerLabels } of questionElements.values()) {
+        card.classList.remove("is-correct", "is-incorrect");
+        feedback.hidden = true;
+        feedback.textContent = "";
+        answerLabels.forEach((label) => label.classList.remove("is-right", "is-wrong"));
+      }
+      resultCard.hidden = true;
+      submitButton.disabled = false;
+      restartButton.hidden = true;
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    form.addEventListener("submit", submitQuiz);
+    restartButton.addEventListener("click", restartQuiz);
+    updateProgress();
+  </script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>UI components • Classroom guide</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5ef;color:#152d32;font:18px/1.55 system-ui}header{position:sticky;top:0;background:#123238;color:white;padding:12px 4%;display:flex;align-items:center;gap:12px;z-index:5}header select{flex:1;min-width:0}main{max-width:1150px;margin:auto;padding:3vw}section{scroll-margin-top:85px;padding:38px 0;border-bottom:1px solid #bccbc6}h1,h2,h3{line-height:1.12;letter-spacing:-.035em}h1{font-size:clamp(45px,6vw,80px);margin:18px 0}h2{font-size:clamp(30px,4vw,46px);margin:10px 0 24px}h3{font-size:24px}small,b,a,summary{color:#006755}small{font-weight:bold;letter-spacing:.09em;text-transform:uppercase}button,input,select,textarea{font:inherit;padding:9px 13px;border:1px solid #a4b6b4;border-radius:10px;max-width:100%;background:white;color:inherit}header select{color:#163239}button,summary{cursor:pointer;font-weight:650}button{background:#006755;color:white;border:0}button:hover{filter:brightness(1.18)}button:active{transform:translateY(2px)}button:disabled{opacity:.5}input{accent-color:#006755}input:not([type=checkbox],[type=radio]),textarea{width:100%}label{display:block;margin:12px 0}.pair,.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:20px;align-items:start}.box,details,dialog{background:white;padding:22px;border:1px solid #d5dfdb;border-radius:20px;color:#152d32;min-width:0}.box h3{margin-top:0}.note{background:#d6f1df;padding:18px;border-radius:14px;margin:18px 0}.phone{border:7px solid #18383e;border-radius:32px;max-width:425px;margin:auto;width:100%;background:white;padding:20px;box-shadow:0 16px 32px #15332d15}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.light,.phone nav button{background:#e5eeed;color:#174344}.phone nav{display:flex;gap:5px;margin-top:14px}.phone nav button{flex:1;font-size:15px}.phone nav button[aria-pressed=true]{color:white;background:#006755}.wide{width:100%}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;background:white;font-size:16px;text-align:left}td,th{padding:12px;border-bottom:1px solid #dce5e2;vertical-align:top}th{background:#193d42;color:white}tr:nth-child(even){background:#edf4ef}td:first-child{font-weight:650}details{margin:10px 0}summary{font-size:20px}#tiles{display:flex;gap:8px;min-height:210px;margin-top:16px;align-content:start}#tiles div,.avatar{background:#c7e7dc;padding:12px;border-radius:12px;font-weight:bold;text-align:center}#tiles div:nth-child(even){background:#ffdcac}#feed{height:264px;overflow:auto;position:relative;overflow-anchor:none}#track{position:relative}.item{position:absolute;width:100%;height:66px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #ddd}.item span:last-child{margin-left:auto;font-size:14px}.avatar{width:48px;padding:8px;border-radius:50%}#snack{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#18383e;color:white;padding:16px;border-radius:12px;z-index:10}dialog{max-width:min(420px,95vw)}dialog::backdrop{background:#102a3599}#sheet{margin:auto auto 0;width:460px}progress{width:100%;accent-color:#006755}pre{font-size:15px;overflow:auto}a{display:inline-block;margin:6px} @media(max-width:650px){header strong{display:none}header{gap:4px}body{font-size:16px}main{padding:16px}td,th{padding:8px}}@media print{header,#snack{display:none}details>*{display:block}section{break-before:page}section:first-child{break-before:auto}tr,.box,.phone{break-inside:avoid}table{font-size:11px}.scroll{overflow:visible}}
+</style>
+<header><strong>UI / 60 min</strong><button aria-label="Previous topic" id=prev>←</button><select aria-label="Jump to topic" id=jump></select><button aria-label="Next topic" id=next>→</button><button id=full aria-label="Full screen">⛶</button></header>
+<main>
+<section data-title="UI and UX"><div class=pair><div><small>01 · 0–5 min · Android / iOS / Web</small><h1>UI components</h1><p>Open a chat app. How many separate things can you see, tap, type into or scroll through?</p><p><b>User interface (UI)</b> means the parts of a product people see and interact with. A UI element can be as small as a label. A reusable component can combine a photo, a name and a message into one chat row.</p><p><b>User experience (UX)</b> covers the entire journey. A clearly labelled sign-in button is a UI decision. How easily someone recovers from a forgotten password shapes their experience.</p><div class=note>Think of LEGO bricks. Combine small pieces into a reusable model, then repeat that model across a screen.</div></div>
+<div class=phone><small>Interactive example</small><h2>Welcome back</h2><p>Use fictional details only. Nothing is sent or saved by this page.</p><form id=login novalidate autocomplete=off><label>Email<input id=email type=email placeholder="student@example.org" required></label><label>Password<input id=pw type=password placeholder="At least 6 characters" required></label><label><input type=checkbox id=showpw> Show password</label><label><input type=checkbox> Remember me</label><button class=wide id=sign>Sign in</button><p role=status id=result></p></form><button class=light onclick="say('Recovery would send a reset link.')">Forgot password?</button> <button class=light onclick="say('Registration would open here.')">Sign up</button></div></div></section>
+<section data-title="Three platforms"><small>02 · 5–10 min</small><h2>One task on three platforms</h2><p>Try choosing a delivery date. These browser examples illustrate common conventions. The actual date picker comes from your browser and operating system.</p><div class=cards id=platforms></div>
+<div id=platformTable></div><p>Android often uses Material Design 3. Apple publishes the Human Interface Guidelines. Web teams combine web standards with a design system suited to their product.</p></section>
+<section data-title="Inputs and actions"><small>03 · 10–16 min</small><h2>Collect information and trigger actions</h2><div class=pair><div class=box><h3>1. Input components</h3><label>Search products<input type=search placeholder="Try shoes" id=query></label><div id=matches></div><fieldset><legend>Brands · choose several</legend><label><input type=checkbox checked> Nike</label><label><input type=checkbox> Adidas</label></fieldset><fieldset><legend>Delivery · choose one</legend><label><input type=radio name=d checked> Standard</label><label><input type=radio name=d> Express</label></fieldset><label><input type=checkbox role=switch onchange="this.parentNode.lastElementChild.textContent=this.checked?'On':'Off'"> Notifications · <b>Off</b></label><label>City <select><option>Mumbai</option><option>Pune</option><option>Delhi</option></select></label><label>Budget · ₹<output id=cost>3000</output><input type=range min=500 max=5500 step=100 value=3000 oninput="cost.value=this.value"></label><label>Pickup time<input type=time></label></div>
+<div><div class=box><h3>2. Action components</h3><p>A primary button highlights the main task. A secondary button offers another choice. Text buttons suit less prominent actions.</p><div class=row><button onclick="say('Added to cart')">Add to cart</button><button class=light onclick="say('Saved for later')">Save</button><button style="background:white;color:#006755" onclick="say('Skipped')">Skip</button></div><p>Icon buttons save room. Give each one an accessible name. A floating action button (FAB) highlights a frequent action, such as composing a message.</p><button aria-label="Add favourite" onclick="this.textContent=this.textContent==='♡'?'♥':'♡'">♡</button> <button style="border-radius:50%;width:56px;height:56px;font-size:24px" aria-label="Compose" onclick="sheet.showModal()">+</button><p>Common symbols include ⌕ search, ⚙ settings, ☰ menu and ⋮ more options. Android offers Material Symbols and Apple offers SF Symbols.</p></div><div class=note>Ask the class why delivery uses radio buttons. What goes wrong if both Standard and Express are selected?</div><p>iOS often uses checkmarks in selection lists. Android and web forms frequently show checkboxes and radio circles. A switch suits a setting that takes effect immediately.</p></div></div></section>
+<section data-title="Navigation and information"><small>04 · 16–20 min</small><h2>Help people find their way</h2><div class=pair><div class=phone><div class=row><button aria-label="Open menu" onclick="sheet.showModal()">☰</button><strong id=heading>Home</strong><button style="margin-left:auto" onclick="say('You have 3 unread messages')">Inbox ③</button></div><p id=crumb>Home / Products</p><div class=row><button onclick="product.textContent='Trail shoes'">All</button><button class=light onclick="product.textContent='Running shoes'">Running</button></div><div class=note><svg viewBox="0 0 260 110" width="100%" role=img aria-label="Orange training shoe"><path fill="#e9773f" d="M25 75L38 21Q62 54 92 16L161 56Q181 65 225 67Q248 72 242 88H28Z"/><path fill="white" d="M24 80Q172 94 243 78L240 96H24Z"/><path stroke="#173b40" stroke-width="5" d="M105 28L85 46M122 38L102 56M139 48L119 66"/></svg><h3 id=product>Trail shoes</h3>₹2,499 · ★ 4.5<hr><button class=light onclick="this.hidden=true">Size 9 ×</button></div><nav id=tabs><button aria-pressed=true>Home</button><button>Explore</button><button>Profile</button></nav></div>
+<div><h3>3. Navigation</h3><p><b>Top bar</b> shows a title and actions. A drawer or sidebar reveals more destinations. Open ☰ to see options in a sheet.</p><p><b>Bottom navigation</b> switches major destinations. Try Explore. <b>Tabs</b> switch related views within a destination. Try All and Running.</p><p><b>Breadcrumbs</b> show a path such as Home › Shoes › Running. A back action returns to a previous screen.</p><h3>4. Information</h3><p>Headings establish hierarchy. Labels identify controls. Body text explains details. Images show products and avatars represent people.</p><p>The inbox count is a <b>badge</b>. A divider separates details. The removable Size 9 label is a <b>chip</b>.</p><details><summary>What does ★ 4.5 mean?</summary>A tooltip can explain the average rating on hover or keyboard focus. This disclosure makes the explanation available on touch screens too.</details></div></div></section>
+<section data-title="Feedback and containers"><small>05 · 20–24 min</small><h2>Show what happened</h2><div class=pair><div class=box><h3>5. Feedback</h3><p>A toast briefly confirms an event. A snackbar can offer a quick action.</p><button onclick="say('Changes saved')">Save</button> <button class=light onclick="say('Item removed',true)">Remove</button><p>Use an alert or modal dialog when a decision needs attention.</p><button style="background:#ac3426" onclick="confirmBox.showModal()">Delete photo</button><p>Determinate progress shows how much is complete. Indeterminate progress signals ongoing work when the total is unknown.</p><progress id=bar max=100 value=0 aria-label="Upload"></progress><button id=upload>Simulate upload</button> <button class=light id=busy>Unknown duration</button></div>
+<div class=box><h3>6. Containers</h3><p>A <b>card</b> groups one product image, price and action. A <b>list</b> makes chat rows easy to scan. A <b>grid</b> helps people compare photos.</p><p>A <b>bottom sheet</b> reveals temporary options while keeping the current screen visible.</p><button onclick="sheet.showModal()">Open bottom sheet</button><p>A form with a fixed set of fields can scroll as one container. A growing feed benefits from creating or reusing rows as they enter view.</p></div></div></section>
+<dialog id=sheet><h3>Quick actions</h3><form method=dialog class=row><button onclick="say('Compose selected')">Compose</button><button onclick="say('Share selected')">Share</button><button class=light>Close</button></form></dialog>
+<dialog id=confirmBox><h3>Delete this photo?</h3><p>This classroom simulation affects no files.</p><form method=dialog><button class=light>Cancel</button> <button style="background:#ac3426" onclick="say('Demo photo deleted')">Delete</button></form></dialog>
+<section data-title="Activity and Fragment"><small>06 · 24–29 min</small><h2>What holds an Android screen together?</h2><div class=pair><div class=box><b>MainActivity · host window</b><div class=note>Toolbar · Messages</div><div style="border:2px dashed #006755;padding:18px;border-radius:14px"><strong id=frag>ChatsFragment</strong><div class=note id=child>RecyclerView → chat rows</div></div><p>BottomNavigationView</p><div class=row id=dest><button>Chats</button><button>Calls</button><button>Profile</button></div></div><div><p>Tap Calls. The host stays in place while the content changes. One Activity can host many destinations. A Fragment is one way to implement them.</p><p>Imagine a house. The Activity hosts the rooms, a Fragment manages one room, the layout positions the furniture and Views are the individual pieces.</p><p>In a Compose app, a destination can also be a composable function. A Fragment is optional.</p></div></div><div id=structure></div></section>
+<section data-title="Layout playground"><small>07 · 29–33 min</small><h2>Arrange the same six views</h2><div class=pair><div class=box><label>Layout manager or arrangement<select id=layout class=wide><option>Vertical list</option><option>Horizontal row</option><option>Grid</option><option>Staggered grid</option><option>Stack</option></select></label><div id=tiles></div></div><div><h3 id=layoutName></h3><p id=layoutText></p><p>Compare the order, alignment and amount of space each item takes. The letters stay the same when the layout changes.</p></div></div><details><summary>Android layout reference</summary><div id=layouts></div></details></section>
+<section data-title="RecyclerView lab"><small>08 · 33–40 min</small><h2>10,000 contacts, four visible rows</h2><p>Scroll inside the phone. Watch the coloured holder letters move to new contacts. Jump to the end to see the same holders display entirely different data.</p><div class=pair><div class=phone><h3>Contacts</h3><div id=feed tabindex=0 aria-label="Scrollable contacts"><div id=track></div></div><div class=row><button onclick="feed.scrollTop=0">First</button><button onclick="feed.scrollTop+=66">Next row</button><button onclick="feed.scrollTop=660000">Last</button></div></div><div><div class=note id=stats></div><p id=bind></p><p>This browser simulation keeps five row elements, including space for a partially visible row. Android decides how many holders to create, cache and reuse based on the layout and scrolling behaviour.</p><p><b>Prediction</b> If holder A moves from contact 1 to contact 6, what must change? Every data-dependent field, including a favourite icon or checkbox, must reflect the new contact.</p></div></div><div id=parts></div><h3>Which scrolling component fits?</h3><div id=compare></div></section>
+<section data-title="Cross-platform reference"><small>09 · 40–45 min</small><h2>Find the equivalent component</h2><p>These are functional comparisons. A web route, a UIKit controller and an Android Activity manage different responsibilities and lifecycles.</p><label>Filter the reference tables<input id=filter type=search placeholder="Try RecyclerView, button, list or picker"></label><div id=refs></div></section>
+<section data-title="Anatomy and states"><small>10 · 45–50 min</small><h2>Design a button people can use</h2><div class=pair><div class=box><div style="background:#ffe3b8;padding:24px;text-align:center">Margin · outside<div style="background:#d6f1df;border:2px solid #006755;border-radius:18px;padding:22px">Padding · inside<br><button id=sample>🛒 Add to cart</button></div></div><label>Change padding<input type=range min=4 max=30 value=10 oninput="sample.style.padding=this.value+'px'"></label><label><input type=checkbox onchange="sample.disabled=this.checked"> Disabled</label><p>Find the icon, text label, background, border and corner radius. A shadow can suggest elevation.</p></div><div><h3>Try the states</h3><p>Observe the <b>default</b> button, hover with a pointer, use Tab for <b>focus</b>, then hold down for <b>pressed</b>. Toggle disabled to make it unavailable.</p><p>A selected tab indicates the current view. The sign-in form demonstrates error, loading and success. Essential controls should also work without hover.</p><p>Keep repeated controls consistent. Use hierarchy, alignment and spacing to guide attention. Check contrast, label controls, support keyboard access and give clear feedback. Familiar conventions help people predict what will happen.</p></div></div><div id=sizes></div><p>These are starting points for class exercises. Allow text resizing and test real devices. A small icon can have a larger touch area.</p></section>
+<section data-title="Activity and quiz"><small>11 · 50–60 min</small><h2>Break down a chat screen</h2><div class=pair><div class=phone><h3>Chats　 ⌕　⋮</h3><input placeholder="Search chats" aria-label="Search chats" id=chatsearch><div id=chats></div><button style="float:right;border-radius:50%" aria-label="Compose message" onclick="sheet.showModal()">＋</button><p style="clear:both;padding-top:16px">Chats　 Updates　 Calls</p></div><div><p><b>Five minutes</b> Open WhatsApp, Instagram, Amazon or Swiggy. Identify three navigation components, three actions, two inputs, two information elements, one feedback example and one container. Explore more than one screen if needed.</p><details><summary>Reveal a possible Android structure</summary><pre>MainActivity
+├─ Toolbar
+├─ ChatsFragment
+│  ├─ SearchView
+│  ├─ RecyclerView
+│  │  └─ Row layout
+│  │     ├─ ImageView · avatar
+│  │     └─ TextViews · name, time, message
+│  └─ FloatingActionButton
+└─ BottomNavigationView</pre>The adapter binds each row through a ViewHolder. The LayoutManager arranges rows. This is an illustrative design for a chat app.</details><details><summary>Instagram example</summary>Avatar, Like icon button, comment field, Follow button, bottom navigation, post card, notification badge, profile grid and share sheet.</details></div></div>
+<h3>Five-minute recap · tap to reveal</h3><div id=quiz></div><div class=note><b>Figma assignment</b> Recreate the opening sign-in form for Android, iOS and desktop web. Include a logo, heading, labelled fields, password visibility, recovery, Remember me, Sign in and Sign up. Show an error and a loading state. Explain which parts are reusable and how navigation changes across platforms.</div>
+<h3>Further reading</h3><a href="https://m3.material.io/components">Material Design</a><a href="https://developer.android.com/develop/ui/views/layout/recyclerview">RecyclerView</a><a href="https://developer.apple.com/design/human-interface-guidelines/">Apple HIG</a><a href="https://developer.mozilla.org/en-US/docs/Web/HTML">MDN HTML</a><a href="https://getbootstrap.com/docs/5.3/components/buttons/">Bootstrap</a><a href="https://mui.com/material-ui/all-components/">Material UI</a><a href="https://mobbin.com/">Mobbin</a><a href="https://fonts.google.com/icons">Material Symbols</a></section></main><div hidden id=snack role=status></div>
+<script>
+const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)],sections=all('section')
+sections.forEach((s,i)=>jump.add(new Option((i+1)+' · '+s.dataset.title,i)))
+function go(i){sections[Math.max(0,Math.min(i,sections.length-1))].scrollIntoView()}
+jump.onchange=()=>go(+jump.value);prev.onclick=()=>go(+jump.value-1);next.onclick=()=>go(+jump.value+1)
+onscroll=()=>jump.selectedIndex=Math.max(0,sections.filter(s=>s.getBoundingClientRect().top<150).length-1)
+full.onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()
+let timer;function say(msg,undo=false){clearTimeout(timer);snack.hidden=false;snack.textContent=msg+' ';if(undo){let b=document.createElement('button');b.textContent='Undo';b.onclick=()=>say('Item restored');snack.append(b)}timer=setTimeout(()=>snack.hidden=true,4000)}
+showpw.onchange=()=>pw.type=showpw.checked?'text':'password'
+login.onsubmit=e=>{e.preventDefault();if(!email.validity.valid||pw.value.length<6){result.textContent='Enter a valid email and at least six password characters.';return}sign.disabled=true;result.textContent='Signing in…';setTimeout(()=>{result.textContent='Success! Demo complete.';sign.disabled=false;pw.value=''},950)}
+platforms.innerHTML=['Android','iOS','Web'].map((x,i)=>'<div class=box style="background:'+['#eee8ff','#eef3fc','#fff'][i]+'"><h3>'+x+'</h3><label>Delivery date<input type=date></label><button style="background:'+['#62499a','#0562c8','#006755'][i]+';border-radius:'+ [28,12,5][i]+'px" onclick="say(this.previousElementSibling.firstElementChild.value||\'Choose a date first\')">Confirm date</button></div>').join('')
+query.oninput=()=>matches.textContent=['Trail shoes','Running shoes','Bag'].filter(x=>x.toLowerCase().includes(query.value.toLowerCase())).join(' · ')||'No matches'
+tabs.onclick=e=>{if(e.target.tagName!=='BUTTON')return;all('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b===e.target));heading.textContent=e.target.textContent;crumb.textContent=heading.textContent+' / Products';product.textContent=({Home:'Trail shoes',Explore:'New arrivals',Profile:'Saved shoes'})[heading.textContent]}
+dest.onclick=e=>{if(e.target.tagName==='BUTTON'){let x=e.target.textContent;frag.textContent=x+'Fragment';child.textContent=x==='Profile'?'ImageView + TextView':'RecyclerView → '+x+' rows'}}
+let tick;busy.onclick=()=>{clearInterval(tick);bar.removeAttribute('value')};upload.onclick=()=>{clearInterval(tick);bar.value=0;tick=setInterval(()=>{bar.value+=5;if(bar.value===100){clearInterval(tick);say('Upload complete')}},120)}
+sample.onclick=()=>say('Added to cart')
+layout.onchange=()=>{let i=layout.selectedIndex;layoutName.textContent=['LinearLayoutManager','LinearLayoutManager · horizontal','GridLayoutManager','StaggeredGridLayoutManager','FrameLayout'][i];layoutText.textContent=['A vertical chat list places the next message below the previous one.','A horizontal carousel places items side by side.','A catalogue uses equal columns.','A photo gallery packs different heights into columns.','Children overlap in drawing order. Here each layer is offset to reveal the one underneath.'][i];tiles.style.cssText=['flex-direction:column','overflow:auto;align-items:center','display:grid;grid-template-columns:repeat(2,1fr)','display:block;columns:2','position:relative'][i];tiles.innerHTML=[...'ABCDEF'].map((x,j)=>'<div style="'+(i===3?'break-inside:avoid;margin-bottom:8px;height:'+[78,120,60,95,75,88][j]+'px':i===4?'position:absolute;width:52%;top:'+j*29+'px;left:'+j*7+'%':'')+'">'+x+'</div>').join('')};layout.onchange()
+track.style.height='660000px'
+let pool=Array.from({length:5},()=>track.appendChild(document.createElement('div')))
+function render(){let first=Math.floor(feed.scrollTop/66);pool.forEach((el,k)=>{let n=first+(k-first%5+5)%5;el.className='item';el.hidden=n>=10000;el.style.display=el.hidden?'none':'flex';el.style.top=n*66+'px';el.innerHTML='<span class=avatar style="background:'+['#ade3cf','#ffd19a','#dad1ff','#b8ddff','#ffc3ce'][k]+'">'+ 'ABCDE'[k]+'</span>Contact '+(n+1)+'<span>Row '+(n+1)+'</span>'});stats.textContent='10,000 records · 5 holders · first visible contact '+(first+1);$('bind').textContent='Holder '+'ABCDE'[first%5]+' is now bound to contact '+(first+1)+'.'}
+feed.onscroll=render;render()
+function table(s){return '<div class=scroll><table>'+s.trim().split('\n').map((r,i)=>'<tr>'+r.split('|').map(c=>i?'<td>'+c+'</td>':'<th>'+c+'</th>').join('')+'</tr>').join('')+'</table></div>'}
+function fill(id,s){$(id).innerHTML=table(s)}
+fill('platformTable',`Feature|Android|iOS|Web
+Devices|Phones and tablets|iPhone|Desktop, tablet and phone
+Input|Touch and gestures|Touch and gestures|Mouse, keyboard and touch
+Units|dp for layout, sp for text|Points|CSS px, rem, em, %
+Development|Kotlin, Views or Compose|Swift, UIKit or SwiftUI|HTML, CSS and JavaScript`)
+fill('structure',`Term|Responsibility|Example
+Activity|Provides a window for interaction and participates in the Android lifecycle|MainActivity
+Fragment|Manages a reusable portion of UI with its own lifecycle|ChatsFragment
+View|Basic visible or interactive object|TextView
+ViewGroup|Contains and arranges child views|ConstraintLayout
+Intent|Message requesting an action from another component|Open a camera app
+Context|Provides access to resources and system services|Read a translated string`)
+fill('layouts',`Layout|Arrangement|Example
+LinearLayout|Single row or column|Login fields
+RelativeLayout|Relative to parent or siblings|Profile details
+ConstraintLayout|Constraints between edges and anchors|Responsive dashboard
+FrameLayout|Overlapping children|Text over photo
+GridLayout|Rows and columns|Calculator
+TableLayout|Table rows|Timetable
+ScrollView|Vertical scrolling with one direct child|Long form
+HorizontalScrollView|Horizontal scrolling|Category strip
+CoordinatorLayout|Coordinated child behaviours|Collapsing toolbar`)
+fill('parts',`Part|Job in the contact list
+Data source|Supplies 10,000 contact records
+Item layout|Defines the avatar and text positions for one row
+ViewHolder|Keeps references to that row’s views
+Adapter|Creates holders and binds records to them
+LayoutManager|Decides which items to position and where
+RecyclerView|Hosts scrolling and coordinates reuse`)
+fill('compare',`Feature|RecyclerView|ListView|ScrollView
+Typical use|Dynamic feed|Traditional vertical list|Short form or article
+Reuse|ViewHolder recycling|Adapter can reuse views|No built-in row recycling
+Arrangement|Vertical, horizontal, grid or staggered|Vertical|One child, often a layout
+Large collections|Good fit|Supported|Usually inefficient`)
+function ref(name,s,open=false){refs.insertAdjacentHTML('beforeend','<details '+(open?'open':'')+'><summary>'+name+'</summary>'+table(s)+'</details>')}
+ref('Screen structure and collections',`Purpose|Android Views|iOS UIKit|Web
+Screen management|Activity|UIViewController|Page or route
+Window|Window|UIWindow|Browser viewport
+Reusable section|Fragment|Child UIViewController|Component or section
+Basic element|View|UIView|HTML element
+Container|ViewGroup|UIView|div
+Row or column|LinearLayout|UIStackView|Flexbox
+Grid|GridLayout|UICollectionView|CSS Grid
+Positioning|ConstraintLayout|Auto Layout|CSS layout
+Scroll|ScrollView|UIScrollView|overflow auto
+Dynamic list|RecyclerView|UITableView|Virtualised list
+Dynamic grid|RecyclerView|UICollectionView|Virtualised grid
+List item|Item view + ViewHolder|UITableViewCell or UICollectionViewCell|Row component
+Card|CardView|Custom UIView|article with CSS
+Embedded web|WebView|WKWebView (WebKit)|iframe`,true)
+ref('Controls and media',`Purpose|Android Views|iOS UIKit|Web
+Text|TextView|UILabel|p, span
+Single-line input|EditText|UITextField|input
+Multiline input|EditText multiline|UITextView|textarea
+Button|Button|UIButton|button
+Image|ImageView|UIImageView|img
+Icon action|ImageButton|UIButton with image|button with icon
+Multiple selection|CheckBox|Checkmark list|checkbox
+Single selection|RadioGroup + RadioButton|Single checkmark list|radio group
+On or off|Switch, ToggleButton|UISwitch|checkbox or switch
+Dropdown|Spinner|UIPickerView or menu|select
+Slider|SeekBar|UISlider|input range
+Star rating|RatingBar|Custom control|Styled radio group
+Search|SearchView|UISearchBar|input search
+Date and time|DatePicker, TimePicker|UIDatePicker|input date or time
+Video|VideoView|AVPlayerViewController (AVKit)|video`)
+ref('Navigation and feedback',`Purpose|Android Views|iOS UIKit|Web
+Top bar|Toolbar|UINavigationBar|header
+Back stack|Navigation component|UINavigationController|Router and history
+Main destinations|BottomNavigationView|UITabBarController|nav
+Side menu|DrawerLayout + NavigationView|Sidebar|aside with nav
+Related tabs|TabLayout|UISegmentedControl|Tab controls
+Swipeable pages|ViewPager2|UIPageViewController|Carousel
+Floating action|FloatingActionButton|Custom button|Positioned button
+Extra options|BottomSheet|Sheet or action sheet|Menu or dialog
+Confirm|AlertDialog|UIAlertController|dialog
+Temporary message|Toast, Snackbar|Custom banner|Toast or status region
+Known progress|ProgressBar|UIProgressView|progress
+Loading|Indeterminate ProgressBar|UIActivityIndicatorView|Spinner
+Pull to refresh|SwipeRefreshLayout|UIRefreshControl|Custom gesture or refresh button`)
+ref('Web page anatomy',`HTML or CSS|Role
+html|Root of the document
+header, nav|Introduction and navigation
+main, section|Primary content and related groups
+h1 to h6|Heading levels
+ul, ol, li|Unordered and ordered lists with items
+table|Tabular data
+footer|Closing information
+Flexbox and Grid|One-dimensional and two-dimensional layout
+JavaScript|Event handling, state changes and list virtualisation`)
+ref('Modern declarative UI',`Purpose|Jetpack Compose|SwiftUI|React on the web
+Reusable UI|Composable function|View|Function component
+Vertical|Column|VStack|Flex column
+Horizontal|Row|HStack|Flex row
+Overlap|Box|ZStack|CSS positioning
+Text|Text|Text|JSX text
+Image|Image|Image|img
+Action|Button|Button|button
+Input|TextField|TextField|input
+Vertical list|LazyColumn|List or LazyVStack|Virtualised list
+Horizontal list|LazyRow|LazyHStack|Horizontal list
+Grid|LazyVerticalGrid|LazyVGrid|CSS Grid with optional virtualisation
+Navigation|Navigation Compose|NavigationStack|Router`)
+$('filter').oninput=e=>{let q=e.target.value.toLowerCase().trim();all('#refs details').forEach((d,i)=>{let count=0;d.querySelectorAll('tr').forEach((r,j)=>{if(j){r.hidden=!r.textContent.toLowerCase().includes(q);if(!r.hidden)count++}});d.hidden=!count;d.open=!!q||!i})}
+fill('sizes',`Practice guideline|Android|iOS|Web
+Touch target|48 × 48 dp|44 × 44 pt|44 × 44 CSS px as a design goal
+Body text|16 sp|17 pt|1 rem, often 16 px
+Spacing increments|8 dp|4 or 8 pt|4 or 8 CSS px`)
+chatsearch.oninput=()=>{chats.innerHTML=['Rahul|Hello, how are you?|10:30','Priya|Good morning|10:15','Amit|Assignment submitted|09:45','Neha|Thank you|09:30'].filter(x=>x.toLowerCase().includes(chatsearch.value.toLowerCase())).map(x=>{let [n,m,t]=x.split('|');return '<div class=row><span class=avatar>'+n[0]+'</span><div><b>'+n+'</b> · '+t+'<br>'+m+'</div></div><hr>'}).join('')||'No chats found'};chatsearch.oninput()
+quiz.innerHTML=`How do UI and UX differ?|UI is what people interact with. UX covers the experience of completing a goal.
+What makes a chat row a component?|It combines several elements into a reusable unit with different data.
+Checkbox or radio button?|Checkboxes allow independent choices. A radio group allows one choice at a time.
+When should you use a switch?|For a two-state setting such as notifications.
+What is a FAB?|A floating action button highlights an important action such as Compose.
+Snackbar or dialog?|A snackbar gives brief feedback and may offer Undo. A modal dialog asks for attention before continuing.
+Padding or margin?|Padding is inside the boundary. Margin is outside.
+What is a state?|A condition such as focused, pressed, selected or disabled.
+Which guidelines do Android and Apple provide?|Material Design and the Human Interface Guidelines.
+Why follow platform conventions?|Familiar interactions reduce the time needed to learn an app.
+Can one Activity host several screens?|Yes. It can host destinations implemented with Fragments or composables.
+Why recycle rows?|Rebinding reusable holders avoids creating a separate view for every record.
+Which component binds data?|The RecyclerView adapter binds each record to its holder.
+Who arranges the rows?|The LayoutManager controls item placement.`.split('\n').map((x,i)=>{let [q,a]=x.split('|');return '<details><summary>'+(i+1)+'. '+q+'</summary>'+a+'</details>'}).join('')
+</script></html>
