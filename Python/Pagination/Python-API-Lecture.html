@@ -1,0 +1,499 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Reliable API calls in Python</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f7f2;color:#192642;font:19px/1.55 system-ui}header,footer,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#192642;color:white;padding:14px 5%;position:sticky;top:0;z-index:2}header select{flex:1;width:0}button,select,a{background:#2155b5;border:0;color:white;font:600 16px system-ui;padding:12px 17px;border-radius:9px;text-decoration:none;cursor:pointer}select{background:white;color:#192642;border:1px solid #bcc8d7}button:hover,a:hover{background:#113977}button:disabled{opacity:.4}main,footer{width:min(1140px,91%);margin:auto}section{padding:4vh 0}h1,h2{font-size:clamp(36px,4.5vw,64px);letter-spacing:-.045em;line-height:1.08;margin:14px 0 26px}h3{margin:0 0 12px;line-height:1.25}small{color:#2155b5;font-weight:750;letter-spacing:.12em;text-transform:uppercase}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:24px;align-items:start}article,details{background:white;border:1px solid #d9dfeb;border-radius:18px;padding:22px;min-width:0}details{margin:14px 0}summary{cursor:pointer;font-weight:700}aside{background:#ffebc4;padding:18px;border-left:5px solid #e99827;margin:22px 0}pre,.terminal{background:#152541;color:#d4f9ec;border-radius:14px;padding:20px;white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.65 ui-monospace,monospace}code{font: .92em monospace;color:#184aad}b{color:#144799}footer{justify-content:space-between;padding:15px 0 36px;border-top:1px solid #ccd4df}#ids{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:20px 0}#ids span{background:#eef1f7;padding:8px;text-align:center;border-radius:8px}#ids .on{background:#126956;color:white}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:12px;border-bottom:1px solid #ced6e2}th{background:#dfebff}input{accent-color:#2155b5;width:100%}progress{width:100%;accent-color:#126956}.track{height:25px;background:#edf0f6;margin:10px 0;border-radius:6px}.track div{height:100%;background:#197967;border-radius:6px}.pill{background:#d8f1e7;padding:10px;border-radius:8px}p{margin:12px 0}#log{max-height:400px;overflow:auto} @media(max-width:640px){header strong{display:none}body{font-size:17px}td,th{padding:6px}article{padding:14px}}@media print{header,footer,button{display:none}section[hidden]{display:block}section{break-before:page}pre{color:black;background:white;font-size:12px}}
+</style>
+<header><strong>PYTHON / API LAB</strong><select id=menu aria-label="Lecture topic"></select><button id=full>Fullscreen</button></header>
+<main>
+<section data-name="The problem"><small>Python API fundamentals</small><h1>How do we fetch all 23 students<br>when page two fails?</h1>
+<div class=grid><div><p>An <b>API</b> lets one program ask another for data. A Python client sends an HTTP GET request. The server normally replies with a status code and a body containing data.</p><p>Our class register API sends five student IDs at a time. We need the complete register, with every ID appearing once.</p><aside><b>5 of 23 students received.</b> If page 2 times out, the register is incomplete. The client retries page 2 and reports an error if all attempts fail.</aside></div>
+<article><h3>Follow one request</h3><pre>GET /students?page=1&amp;size=5
+          ↓
+HTTP 200 OK
+{"items": [1, 2, 3, 4, 5], "next": 2}</pre><p><b>Pagination</b> tells us what to request next.</p><p><b>Timeouts</b> limit waiting.</p><p><b>Error handling</b> decides what to do when a call fails.</p><p><b>Retries</b> give temporary problems another chance.</p></article></div></section>
+<section data-name="Pagination"><small>01 / Pagination</small><h2>Read one page at a time</h2><div class=grid><article><div class=row>Page size <select id=size aria-label="Page size"><option>5</option><option>10</option><option>3</option></select><strong id=count></strong></div><div id=ids></div><div class=row><button id=back>Previous page</button><button id=more>Next page</button></div><pre id=response></pre></article><div><p><b>Pagination</b> splits a collection into smaller responses. Smaller pages reduce the size of each response but usually require more requests.</p><p>Here page numbers start at 1. The first record starts at offset <code>(page − 1) × size</code>. Page 2 skips five IDs when the size is 5.</p><p>The server returns <code>next</code>. A JSON <code>null</code> becomes Python <code>None</code> and ends the loop. Follow the API’s documented rule, even when a page is short.</p><aside>With 10 IDs per page, three requests return 10, 10 and 3 IDs. The final response contains <code>"next": null</code>.</aside></div></div>
+<details><summary>Page, offset or cursor?</summary><p><code>?page=2&amp;size=5</code> asks for the second group. <code>?offset=5&amp;limit=5</code> skips five records. If a new row appears at the front between requests, an offset can repeat a record.</p><p>With cursor pagination the server gives a token such as <code>next_cursor="abc"</code>. Send that token unchanged. A stable ordering and snapshot support matter when records change. This lab uses a fixed register.</p></details>
+<details><summary>Python · follow the next page</summary><pre>def collect(scenario=&quot;ok&quot;, size=5, timeout=2, get=demo_get):
+    page = 1
+    records = []
+    for _ in range(100):
+        items, page = fetch(page, size, timeout, scenario, get)
+        records.extend(items)
+        if page is None:
+            return records
+    raise ApiError(&quot;Page limit reached. Check the API contract.&quot;)</pre>Each successful fetch returns two values. Extend the list with the IDs and use the returned page number for the next request. The 100-page guard limits unexpected loops.</details></section>
+<section data-name="Infinite scroll" id=feed><small>Pagination / Mobile UI</small><h2>Scroll to load the next page</h2>
+<div class=grid><div style="border:8px solid #152541;background:white;border-radius:32px;width:min(100%,390px);margin:auto;overflow:hidden;box-shadow:0 12px 28px #19264222">
+<div style="background:#152541;color:white;padding:10px 18px 18px;display:flex;justify-content:space-between"><strong>Class register</strong><span id=received></span></div>
+<div id=students tabindex=0 aria-label="Scrollable class register" style="height:270px;overflow:auto;overscroll-behavior:contain;overflow-anchor:none"></div>
+<div id=foot role=status style="text-align:center;background:#edf3ff;padding:12px;font-size:16px;min-height:54px"></div></div>
+<article><small id=mode></small><h3 id=phase style="margin-top:12px"></h3><pre id=wire aria-live=polite></pre>
+<p id=explain></p><div class=row><button id=bottom>Scroll to bottom ↓</button><button id=restart>Restart</button></div>
+<label style="display:block;margin-top:14px"><input type=checkbox style="width:auto" id=fail> Return 503 on the next request</label></article></div>
+<aside>When the last row reaches the bottom, the app requests the next page. A loading flag prevents duplicate requests. New rows appear below the existing ones, keeping the scroll position. A failed request leaves the page number unchanged so Retry can fetch the same records.</aside>
+<details><summary>Live Python API and native Android setup</summary>
+<p>The local HTML file simulates a 1.2-second response. For real HTTP requests, keep the HTML and <a href="feed_server.py" download>feed_server.py</a> together and run the command below from their folder.</p><pre>python3 feed_server.py</pre><p>Open <a href="http://127.0.0.1:8765/#feed">the live demo</a> in a browser on this computer. The server prints each request in the terminal. Ctrl+C stops the server.</p>
+<p>For Android, add <a href="StudentFeed.kt" download>StudentFeed.kt</a> to a Material 3 Compose project. Import <code>com.example.feed.StudentFeed</code> and call <code>StudentFeed()</code> inside <code>setContent</code>. The Android Studio emulator uses 10.0.2.2 to reach the host computer.</p>
+<p>Add this permission inside the main manifest before the application element.</p><pre>&lt;uses-permission android:name="android.permission.INTERNET" /&gt;</pre>
+<p>For the local HTTP demo only, use this debug manifest in <code>app/src/debug/AndroidManifest.xml</code>. Use HTTPS for deployed services.</p>
+<pre>&lt;manifest xmlns:android="http://schemas.android.com/apk/res/android"&gt;
+    &lt;application android:usesCleartextTraffic="true" /&gt;
+&lt;/manifest&gt;</pre></details>
+<details><summary>Android Kotlin · LazyColumn and the API request</summary><pre>package com.example.feed
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+
+private data class Page(val ids: List&lt;Int&gt;, val next: Int?)
+
+private suspend fun requestPage(baseUrl: String, page: Int) =
+    withContext(Dispatchers.IO) {
+        val url = URL(&quot;$baseUrl/students?page=$page&amp;size=5&quot;)
+        val connection = url.openConnection() as HttpURLConnection
+        try {
+            connection.connectTimeout = 3000
+            connection.readTimeout = 5000
+            val status = connection.responseCode
+            check(status == 200) { &quot;HTTP $status&quot; }
+            val text = connection.inputStream.bufferedReader().use { it.readText() }
+            val body = JSONObject(text)
+            val items = body.getJSONArray(&quot;items&quot;)
+            require(body.has(&quot;next&quot;))
+            val next = if (body.isNull(&quot;next&quot;)) null else body.getInt(&quot;next&quot;)
+            require(next == null || next == page + 1)
+            Page(List(items.length()) { items.getInt(it) }, next)
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+@Composable
+fun StudentFeed(baseUrl: String = &quot;http://10.0.2.2:8765&quot;) {
+    val list = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val ids = remember { mutableStateListOf&lt;Int&gt;() }
+    var next by remember { mutableStateOf&lt;Int?&gt;(1) }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf&lt;String?&gt;(null) }
+
+    fun load() {
+        val page = next ?: return
+        if (loading) return
+        loading = true
+        error = null
+        scope.launch {
+            try {
+                val result = requestPage(baseUrl, page)
+                ids.addAll(result.ids)
+                next = result.next
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                error = e.message ?: &quot;Request failed&quot;
+            } finally {
+                loading = false
+            }
+        }
+    }
+
+    LaunchedEffect(list) {
+        snapshotFlow {
+            val info = list.layoutInfo
+            val end = info.totalItemsCount == ids.size &amp;&amp; !list.canScrollForward
+            if ((ids.isEmpty() || end) &amp;&amp; !loading &amp;&amp; error == null) next else null
+        }.distinctUntilChanged().collect { if (it != null) load() }
+    }
+
+    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+        Text(&quot;Students · ${ids.size}&quot;, style = MaterialTheme.typography.headlineSmall)
+        LazyColumn(Modifier.height(260.dp).fillMaxWidth(), state = list) {
+            items(ids, key = { it }) { id -&gt;
+                Text(&quot;Student $id&quot;, Modifier.fillMaxWidth().height(68.dp).padding(16.dp))
+            }
+        }
+        when {
+            loading -&gt; LinearProgressIndicator(Modifier.fillMaxWidth())
+            error != null -&gt; Button(onClick = { load() }) { Text(&quot;$error · Retry&quot;) }
+            next == null -&gt; Text(&quot;All students loaded&quot;)
+            else -&gt; Text(&quot;Scroll down for more&quot;)
+        }
+    }
+}
+</pre></details>
+<details><summary>Python · paginated HTTP endpoint</summary><pre>&quot;&quot;&quot;Run python3 feed_server.py beside Python-API-Lecture.html.&quot;&quot;&quot;
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit, parse_qs
+import json
+import time
+
+
+class Handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        url = urlsplit(self.path)
+        if url.path in (&quot;/&quot;, &quot;/Python-API-Lecture.html&quot;):
+            path = Path(__file__).with_name(&quot;Python-API-Lecture.html&quot;)
+            return self.reply(200, path.read_bytes(), &quot;text/html&quot;)
+        if url.path != &quot;/students&quot;:
+            return self.send_error(404)
+        query = parse_qs(url.query)
+        try:
+            page = int(query[&quot;page&quot;][0])
+            size = int(query[&quot;size&quot;][0])
+            if not (1 &lt;= page &lt;= 100 and 1 &lt;= size &lt;= 23):
+                raise ValueError
+        except (KeyError, ValueError):
+            return self.send_error(400)
+        time.sleep(1.2)
+        if query.get(&quot;fail&quot;) == [&quot;1&quot;]:
+            return self.reply(503, b&#x27;{&quot;error&quot;:&quot;Service unavailable&quot;}&#x27;)
+        start = (page - 1) * size
+        ids = list(range(1, 24))[start:start + size]
+        following = page + 1 if start + size &lt; 23 else None
+        self.reply(200, json.dumps({&quot;items&quot;: ids, &quot;next&quot;: following}).encode())
+
+    def reply(self, code, body, mime=&quot;application/json&quot;):
+        self.send_response(code)
+        self.send_header(&quot;Content-Type&quot;, mime + &quot;; charset=utf-8&quot;)
+        self.send_header(&quot;Cache-Control&quot;, &quot;no-store&quot;)
+        self.send_header(&quot;Content-Length&quot;, str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+
+if __name__ == &quot;__main__&quot;:
+    print(&quot;Open http://127.0.0.1:8765/#feed&quot;, flush=True)
+    ThreadingHTTPServer((&quot;127.0.0.1&quot;, 8765), Handler).serve_forever()
+</pre></details></section>
+<section data-name="Cursor vs offset"><small>Pagination / Changing data</small><h2>How does the API know where to resume?</h2>
+<p>In this feed, higher IDs are newer. The server sorts by <code>id DESC</code> and returns three rows at a time. Page 1 has already delivered <b>106, 105, 104</b>. The cursor marks the last ID returned, 104.</p>
+<article><div class=row><strong>Database · newest first</strong><button id=insertId>Insert 107</button><button id=readId>Fetch page 2</button><button id=clearId>Reset</button></div>
+<div id=database class=row style="margin:16px 0"></div><div id=cursorMsg aria-live=polite></div></article>
+<div class=grid style="margin-top:18px"><article><h3>Offset · skip three positions</h3><code>GET /posts?offset=3&amp;limit=3</code><pre>SELECT id FROM posts
+ORDER BY id DESC
+LIMIT 3 OFFSET 3;</pre><div id=offsetResult></div></article>
+<article><h3>Cursor · continue below 104</h3><code>GET /posts?after=104&amp;limit=3</code><pre>SELECT id FROM posts
+WHERE id &lt; 104
+ORDER BY id DESC
+LIMIT 3;</pre><div id=keyResult></div></article></div>
+<aside><b>The server does not need a list of delivered IDs.</b> It compares each candidate’s sort key with the boundary. The strict &lt; excludes 104 itself. Using &lt;= would repeat it. This is called keyset pagination.</aside>
+<details><summary>Where does the new record go?</summary><p>107 belongs above page 1. Scrolling toward older records will never return it. Refresh the top or request <code>WHERE id &gt; 106 ORDER BY id DESC</code> to retrieve newer records. Keep 106 as the newest ID seen before the refresh.</p><p>If a newly inserted record sorts below the cursor, it can appear on a later page. A cursor alone does not freeze the database. A consistent snapshot is needed to reproduce the exact collection as it existed when page 1 was read.</p></details>
+<details><summary>What if two records have the same timestamp?</summary><p>For a chronological feed, order by creation time and then by unique ID. The cursor stores both values. If page 1 ends at 10:30 with ID 104, another row at 10:30 with ID 103 still belongs on page 2.</p>
+<pre>SELECT * FROM posts
+WHERE created_at &lt; :last_time
+   OR (created_at = :last_time AND id &lt; :last_id)
+ORDER BY created_at DESC, id DESC
+LIMIT 3;</pre><p>Use stable sort keys. If a row’s sort key changes, it can cross the boundary and be repeated or missed. Keep the same filters and ordering throughout the request sequence.</p></details>
+<details><summary>Python · how the server creates and reads the cursor</summary><pre>def fetch(ids, after=None, size=3):
+    ordered = sorted(ids, reverse=True)
+    if after is not None:
+        ordered = [i for i in ordered if i &lt; after]
+    rows = ordered[:size + 1]
+    items = rows[:size]
+    cursor = items[-1] if len(rows) &gt; size else None
+    return items, cursor
+
+
+ids = [106, 105, 104, 103, 102, 101]
+first, cursor = fetch(ids)
+print(&quot;Page 1:&quot;, first, &quot;Cursor:&quot;, cursor)
+ids.append(107)
+print(&quot;Offset:&quot;, sorted(ids, reverse=True)[3:6])
+print(&quot;Cursor:&quot;, fetch(ids, after=cursor))
+print(&quot;New:&quot;, [i for i in ids if i &gt; first[0]])
+</pre><p>The extra row tells the server whether another page exists. The next cursor comes from the last row actually returned. Real APIs often encode the boundary in an opaque token. The client passes that token back unchanged.</p></details></section>
+<section data-name="Timeouts"><small>02 / Timeouts</small><h2>How long should Python wait?</h2><div class=grid><article><h3>One simulated read</h3><label>Seconds until data arrives · <b id=delayLabel></b><input type=range min=1 max=10 value=3 id=latency></label><div class=track><div id=arrival></div></div><label>Read timeout · <b id=limitLabel></b><input type=range min=1 max=10 value=2 id=limit></label><div class=track><div style="background:#2155b5" id=budget></div></div><p id=verdict class=pill aria-live=polite></p><p>In this model, data arriving exactly at the limit succeeds. Real timing at the boundary can vary.</p></article><div><p>A <b>timeout</b> stops an operation after it has waited too long. Without a limit, one slow call can keep a program waiting indefinitely.</p><p><b>Connect timeout</b> limits waiting to establish a connection. <b>Read timeout</b> limits waiting for incoming data during a read.</p><pre>with urlopen(url, timeout=2) as response:
+    body = response.read()</pre><p>The standard library uses one timeout setting for blocking socket operations. A response arriving in chunks can take longer than two seconds overall.</p></div></div><aside>A total deadline covers the entire job, including pages, retries and sleeps. This sample has no overall deadline. A timeout also leaves open the possibility that the server completed the request.</aside></section>
+<section data-name="Error handling"><small>03 / Error handling</small><h2>What failed, and what can we do?</h2><p>Error handling means detecting a failure, choosing a safe response and reporting the outcome clearly.</p>
+<table><tr><th>Signal</th><th>Meaning</th><th>Action in a client</th></tr>
+<tr><td>Timeout</td><td>No timely response</td><td>Consider retrying a safe GET.</td></tr>
+<tr><td>400 / 404</td><td>Bad request / resource missing</td><td>Check parameters or the URL before trying again.</td></tr>
+<tr><td>401 / 403</td><td>Authentication required or failed / access denied</td><td>Check credentials or permissions. Avoid repeated calls.</td></tr>
+<tr><td>429</td><td>Too many requests</td><td>Respect Retry-After and reduce request frequency.</td></tr>
+<tr><td>502 / 503 / 504</td><td>Bad gateway, unavailable service or gateway timeout</td><td>Retry a safe request with a limit and a delay.</td></tr>
+<tr><td>200 + invalid data</td><td>The body cannot be decoded or has the wrong shape</td><td>Stop and identify which part of the contract failed.</td></tr></table>
+<details open><summary>Python · catch the specific failure</summary><pre>try:
+    data = json.loads(body)
+except ValueError as error:
+    raise ApiError("Invalid JSON") from error</pre><p><code>try</code> contains the operation that might fail. <code>except</code> handles a matching exception. <code>raise ... from</code> gives the caller a useful message while preserving the original cause. The caller can stop cleanly instead of reporting partial data as complete.</p></details>
+<details><summary>Inspect the response validator</summary><pre>def decode(body, page):
+    try:
+        data = json.loads(body)
+    except (ValueError, UnicodeError) as error:
+        raise ApiError(&quot;Invalid JSON&quot;) from error
+    if not isinstance(data, dict) or not isinstance(data.get(&quot;items&quot;), list):
+        raise ApiError(&quot;Expected an items list&quot;)
+    if &quot;next&quot; not in data:
+        raise ApiError(&quot;Missing next field&quot;)
+    following = data[&quot;next&quot;]
+    if following is not None and (type(following) is not int or following != page + 1):
+        raise ApiError(&quot;Unexpected next page&quot;)
+    return data[&quot;items&quot;], following</pre></details></section>
+<section data-name="Retries and backoff"><small>04 / Retries</small><h2>Retry the failed page</h2><div class=grid><div><p>A <b>retry</b> repeats a failed operation when the problem might be temporary. Three attempts allow two retries.</p><p><b>Exponential backoff</b> increases the delay between attempts. With a one-second base, the waits are 1, 2, 4 seconds and so on.</p><p><b>Jitter</b> adds a small random delay so many clients do not all retry at the same instant. Our script adds up to 0.25 seconds.</p><p><b>Retry-After</b> can specify seconds or an HTTP date. The lab accepts short integer delays up to 30 seconds. It stops for longer or unsupported values.</p></div><article><h3>Page 2 · server busy</h3><pre>Attempt 1    HTTP 503
+             Wait 1.12 s
+Attempt 2    HTTP 503
+             Wait 2.08 s
+Attempt 3    HTTP 200
+             Append IDs 6–10 once</pre><p>These example waits total 3.20 seconds. Request time is extra.</p><pre>delay = 2 ** (attempt - 1)
+delay += random.uniform(0, 0.25)
+time.sleep(delay)</pre></article></div>
+<aside><b>Payment retries can duplicate charges.</b> A GET should be safe to repeat. A POST might create a second charge after a lost response. Use the payment API’s documented idempotency mechanism and reuse the same key for the same operation.</aside><details><summary>Python · inspect the bounded retry loop</summary><pre>def fetch(page, size, timeout, scenario, get=demo_get):
+    for attempt in range(1, 4):
+        print(f&quot;Page {page}, attempt {attempt}&quot;, end=&quot; -&gt; &quot;)
+        try:
+            status, body, hint = get(page, size, timeout, scenario, attempt)
+        except TimeoutError:
+            status, hint = None, None
+        except OSError as error:
+            raise ApiError(&quot;Network read failed&quot;) from error
+        print(status if status is not None else &quot;timeout&quot;)
+        if status == 200:
+            return decode(body, page)
+        if status not in (None, 429, 502, 503, 504):
+            raise ApiError(f&quot;Unexpected HTTP {status}&quot;)
+        if attempt == 3:
+            raise ApiError(f&quot;Page {page} failed after 3 attempts&quot;)
+        delay = 2 ** (attempt - 1) + random.uniform(0, 0.25)
+        if hint is not None:
+            # Only short integer Retry-After values are supported here.
+            if not hint.isascii() or not hint.isdigit() or len(hint) &gt; 2 or int(hint) &gt; 30:
+                raise ApiError(&quot;Retry later. Check Retry-After first.&quot;)
+            delay = max(delay, int(hint))
+        print(f&quot;Waiting {delay:.2f}s before retry&quot;)
+        time.sleep(delay)</pre></details></section>
+<section data-name="Interactive lab"><small>05 / Live experiment</small><h2>Can you finish the register?</h2><div class=grid><article><h3>Choose what happens on page 2</h3><select id=scenario aria-label="Failure scenario" style="width:100%"><option value=busy>503 twice, then success</option><option value=ok>Normal response</option><option value=limit>429 with Retry-After</option><option value=slow>Data arrives after 3 seconds</option><option value=timeout>Always times out</option><option value=missing>404 missing page</option><option value=bad>200 with broken JSON</option></select><p><label>Timeout in seconds <select id=seconds><option>1</option><option selected>2</option><option>4</option></select></label></p><div class=row><button id=step>Next attempt</button><button id=run>Run to end</button><button id=reset>Reset</button></div><p>Browser simulation with instant waits and fixed sample jitter. The Python program actually sleeps between retries.</p><pre id=command></pre></article><article><h3 id=total></h3><progress id=progress max=23 value=0></progress><pre id=log role=log></pre><p id=outcome aria-live=polite></p></article></div><aside>A response that takes three seconds exceeds a two-second timeout but succeeds with a four-second limit. A 404 means the resource was unavailable at the requested URL. Waiting longer does not correct a wrong URL.</aside></section>
+<section data-name="Python source"><small>06 / Code walkthrough</small><h2>Run the same experiment in Python</h2><div class=row><button id=download>Save api_lab.py</button><button id=copy>Copy Python</button></div><p>Save the file and open a terminal in that folder. Use Python 3.9 or newer. The default simulation requires no packages, network or API key. On Windows, try <code>py</code> in place of <code>python3</code>.</p><pre>python3 api_lab.py busy
+python3 api_lab.py slow --timeout 4
+python3 api_lab.py bad
+python3 api_lab.py ok --size 10</pre><p>The call sequence starts with <code>collect()</code>, continues to <code>fetch()</code>, then reaches <code>demo_get()</code> and <code>decode()</code>. A successful run prints 23 IDs. A failed run exits with status 1 and an explanation.</p><details><summary>How would a real API call work?</summary><p>Replace the placeholder URL in <code>http_get</code> with a compatible endpoint. Confirm its pagination fields and response format, then call <code>collect(get=http_get)</code>. The example expects integer page numbers and an items list. Adapt the validator for other formats. Keep credentials out of logs.</p><p>HTTPError is a subclass of URLError, so catch it first to retain status information. The with block closes the response even if reading fails.</p></details>
+<details open><summary>Complete Python file</summary><pre id=source>&quot;&quot;&quot;Python 3.9+. Run python3 api_lab.py --help. No network needed.&quot;&quot;&quot;
+import argparse
+import json
+import random
+import time
+from urllib.error import HTTPError, URLError
+from urllib.request import urlopen
+
+
+class ApiError(Exception):
+    &quot;&quot;&quot;A failure the calling program should handle.&quot;&quot;&quot;
+
+
+# 1. Two ways to read one page
+def demo_get(page, size, timeout, scenario, attempt):
+    &quot;&quot;&quot;Simulate an HTTP response. No actual connection or timeout wait.&quot;&quot;&quot;
+    if page == 2:
+        if scenario == &quot;timeout&quot; or (scenario == &quot;slow&quot; and timeout &lt; 3):
+            raise TimeoutError(&quot;read timed out&quot;)
+        if scenario == &quot;busy&quot; and attempt &lt;= 2:
+            return 503, b&quot;busy&quot;, None
+        if scenario == &quot;limit&quot; and attempt == 1:
+            return 429, b&quot;rate limited&quot;, &quot;2&quot;
+        if scenario == &quot;missing&quot;:
+            return 404, b&quot;missing&quot;, None
+        if scenario == &quot;bad&quot;:
+            return 200, b&quot;broken JSON&quot;, None
+    start = (page - 1) * size
+    ids = list(range(1, 24))[start:start + size]
+    following = page + 1 if start + len(ids) &lt; 23 else None
+    return 200, json.dumps({&quot;items&quot;: ids, &quot;next&quot;: following}), None
+
+
+def http_get(page, size, timeout, scenario, attempt):
+    &quot;&quot;&quot;Optional real GET. Replace the placeholder with your API endpoint.&quot;&quot;&quot;
+    url = f&quot;https://example.invalid/students?page={page}&amp;size={size}&quot;
+    try:
+        with urlopen(url, timeout=timeout) as response:
+            return response.status, response.read(), None
+    except HTTPError as error:
+        with error:
+            return error.code, b&quot;&quot;, error.headers.get(&quot;Retry-After&quot;)
+    except URLError as error:
+        if isinstance(error.reason, TimeoutError):
+            raise TimeoutError(&quot;connection timed out&quot;) from error
+        raise ApiError(&quot;Connection failed&quot;) from error
+
+
+# 2. Validate the response contract
+def decode(body, page):
+    try:
+        data = json.loads(body)
+    except (ValueError, UnicodeError) as error:
+        raise ApiError(&quot;Invalid JSON&quot;) from error
+    if not isinstance(data, dict) or not isinstance(data.get(&quot;items&quot;), list):
+        raise ApiError(&quot;Expected an items list&quot;)
+    if &quot;next&quot; not in data:
+        raise ApiError(&quot;Missing next field&quot;)
+    following = data[&quot;next&quot;]
+    if following is not None and (type(following) is not int or following != page + 1):
+        raise ApiError(&quot;Unexpected next page&quot;)
+    return data[&quot;items&quot;], following
+
+
+# 3. Retry one page, never the entire collection
+def fetch(page, size, timeout, scenario, get=demo_get):
+    for attempt in range(1, 4):
+        print(f&quot;Page {page}, attempt {attempt}&quot;, end=&quot; -&gt; &quot;)
+        try:
+            status, body, hint = get(page, size, timeout, scenario, attempt)
+        except TimeoutError:
+            status, hint = None, None
+        except OSError as error:
+            raise ApiError(&quot;Network read failed&quot;) from error
+        print(status if status is not None else &quot;timeout&quot;)
+        if status == 200:
+            return decode(body, page)
+        if status not in (None, 429, 502, 503, 504):
+            raise ApiError(f&quot;Unexpected HTTP {status}&quot;)
+        if attempt == 3:
+            raise ApiError(f&quot;Page {page} failed after 3 attempts&quot;)
+        delay = 2 ** (attempt - 1) + random.uniform(0, 0.25)
+        if hint is not None:
+            # Only short integer Retry-After values are supported here.
+            if not hint.isascii() or not hint.isdigit() or len(hint) &gt; 2 or int(hint) &gt; 30:
+                raise ApiError(&quot;Retry later. Check Retry-After first.&quot;)
+            delay = max(delay, int(hint))
+        print(f&quot;Waiting {delay:.2f}s before retry&quot;)
+        time.sleep(delay)
+
+
+# 4. Advance only after a valid page
+def collect(scenario=&quot;ok&quot;, size=5, timeout=2, get=demo_get):
+    page = 1
+    records = []
+    for _ in range(100):
+        items, page = fetch(page, size, timeout, scenario, get)
+        records.extend(items)
+        if page is None:
+            return records
+    raise ApiError(&quot;Page limit reached. Check the API contract.&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    parser = argparse.ArgumentParser()
+    parser.add_argument(&quot;scenario&quot;, nargs=&quot;?&quot;, default=&quot;ok&quot;,
+                        choices=&quot;ok busy limit slow timeout missing bad&quot;.split())
+    parser.add_argument(&quot;--size&quot;, type=int, choices=range(1, 11), default=5)
+    parser.add_argument(&quot;--timeout&quot;, type=int, choices=range(1, 11), default=2)
+    args = parser.parse_args()
+    try:
+        students = collect(args.scenario, args.size, args.timeout)
+    except ApiError as error:
+        parser.exit(1, f&quot;Stopped: {error}\n&quot;)
+    print(f&quot;Complete: {len(students)} IDs&quot;, students)
+</pre></details></section>
+<section data-name="Recap and exercise"><small>07 / Review</small><h2>Review questions</h2>
+<details><summary>23 records, page size 10, no failures. How many requests?</summary>Three. The pages contain 10, 10 and 3 records. The last next value is null.</details>
+<details><summary>Page 2 returns 503 twice. How many calls at size 5?</summary>Seven. Five successful pages plus two failed attempts. Page 1 is fetched only once.</details>
+<details><summary>Page 2 always times out. What gets reported?</summary>One success and three failed attempts. Five records have been read, but the program exits with an error and does not publish an incomplete register.</details>
+<details><summary>Why can HTTP 200 still lead to an error?</summary>The body might be invalid JSON or omit a required field. The application needs usable data as well as a successful HTTP status.</details>
+<aside><b>Missing field or final page?</b> In this API, <code>{"items": []}</code> is missing the required <code>next</code> field. Only an explicit <code>"next": null</code> confirms the end of the register.</aside>
+<p>Remember the sequence. Request one page with a timeout, classify failures, retry only when appropriate, validate the data and then advance.</p></section>
+</main><footer><button id=prev>← Previous</button><span id=position></span><button id=next>Next →</button></footer>
+<script>
+const el=id=>document.getElementById(id),slides=[...document.querySelectorAll('section')]
+let current=0
+slides.forEach((s,i)=>el('menu').add(new Option((i+1)+' · '+s.dataset.name,i)))
+function show(i){current=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,j)=>s.hidden=current!==j);el('menu').selectedIndex=current;el('position').textContent=(current+1)+' / '+slides.length;el('prev').disabled=!current;el('next').disabled=current===slides.length-1;window.scrollTo(0,0);if(current===2&&!ready)beginFeed()}
+el('menu').onchange=e=>show(+e.target.value);el('prev').onclick=()=>show(current-1);el('next').onclick=()=>show(current+1)
+document.onkeydown=e=>{if(!e.target.matches('select,input')&&['ArrowLeft','ArrowRight'].includes(e.key))show(current+(e.key==='ArrowLeft'?-1:1))}
+el('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()
+let p=1
+function pages(){let size=+el('size').value,n=Math.ceil(23/size),ids=Array.from({length:23},(_,i)=>i+1),items=ids.slice((p-1)*size,p*size);el('count').textContent='Page '+p+' of '+n;el('ids').innerHTML=ids.map(i=>'<span class="'+(items.includes(i)?'on':'')+'">'+i+'</span>').join('');el('response').textContent='GET /students?page='+p+'&size='+size+'\n'+JSON.stringify({items,next:p<n?p+1:null});el('back').disabled=p===1;el('more').disabled=p===n}
+el('size').onchange=()=>{p=1;pages()};el('back').onclick=()=>{p--;pages()};el('more').onclick=()=>{p++;pages()};pages()
+function timing(){let d=+el('latency').value,t=+el('limit').value;el('delayLabel').textContent=d+' s';el('limitLabel').textContent=t+' s';el('arrival').style.width=d*10+'%';el('budget').style.width=t*10+'%';el('verdict').textContent=d>t?'Timeout after '+t+' s. No data yet.':'Success after '+d+' s.'}
+el('latency').oninput=el('limit').oninput=timing;timing()
+let page,attempt,done,records
+function reset(){page=1;attempt=records=0;done=false;el('log').textContent='Ready for page 1\n';el('command').textContent='python3 api_lab.py '+el('scenario').value+' --timeout '+el('seconds').value;update('Ready')}
+function update(msg){el('step').disabled=el('run').disabled=done;el('progress').value=records;el('total').textContent=records+' / 23 IDs received';el('outcome').textContent=msg;el('log').scrollTop=el('log').scrollHeight}
+function step(){if(done)return;attempt++;let s=el('scenario').value,r=page===2?({busy:attempt<3?503:200,limit:attempt===1?429:200,slow:+el('seconds').value<3?'timeout':200,timeout:'timeout',bad:'200 invalid JSON',missing:404,ok:200})[s]:200
+let msg='Page '+page+' · try '+attempt+' → '+r+'\n',result
+if(r===200){records=Math.min(23,records+5);page++;attempt=0;done=records===23;result=done?'Complete. All 23 IDs received.':'Continue to page '+page}
+else if(r===404||s==='bad'||attempt===3){done=true;result='Stopped. '+(r===404?'Check the URL.':s==='bad'?'Invalid JSON.':'Attempt limit reached.')+' Register incomplete.'}
+else{msg+='  Wait '+(r===429?2:attempt===1?1.12:2.08)+' s\n';result='Retry page '+page}
+el('log').textContent+=msg;update(result)}
+el('step').onclick=step;el('run').onclick=()=>{while(!done)step()};el('reset').onclick=el('scenario').onchange=el('seconds').onchange=reset;reset()
+el('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([el('source').textContent],{type:'text/plain'}));a.download='api_lab.py';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('source').textContent);el('copy').textContent='Copied'}catch{let r=document.createRange();r.selectNodeContents(el('source'));let s=getSelection();s.removeAllRanges();s.addRange(r);el('copy').textContent='Selected · press Ctrl/Cmd+C'}}
+const live=location.origin==='http://127.0.0.1:8765',pane=el('students')
+let following=1,waiting=false,failed=false,ready=false
+const names='Aarav Aditi Ananya Dev Diya Farhan Isha Kabir Kavya Meera Neha Om Pooja Priya Rahul Riya Rohan Sana Tara Varun Vihaan Yash Zoya'.split(' ')
+el('mode').textContent=live?'Live HTTP · Python server':'Offline · Simulated API'
+function beginFeed(){
+ if(waiting)return
+ ready=true;following=1;failed=false;pane.replaceChildren();el('received').textContent='0 / 23';el('fail').checked=false;loadRows()
+}
+async function loadRows(){
+ if(waiting||following===null||failed)return
+ waiting=true
+ const pageNo=following, inject=el('fail').checked
+ el('fail').checked=false
+ const path='/students?page='+pageNo+'&size=5'+(inject?'&fail=1':'')
+ const request='GET '+path+'\n\n'
+ el('bottom').disabled=el('restart').disabled=true
+ el('phase').textContent='Requesting page '+pageNo
+ el('wire').textContent=request+'Waiting for response…'
+ el('explain').textContent='The app keeps existing rows visible while the request is in progress.'
+ el('foot').innerHTML='Loading page '+pageNo+'…<progress style="display:block;height:6px"></progress>'
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),5000)
+ try{
+ let data
+ if(live){
+ const res=await fetch(path,{signal:controller.signal})
+ if(!res.ok)throw Error('HTTP '+res.status)
+ data=await res.json()
+ }else{
+ await new Promise(resolve=>setTimeout(resolve,1200))
+ if(inject)throw Error('HTTP 503')
+ data={items:names.map((_,i)=>i+1).slice((pageNo-1)*5,pageNo*5),next:pageNo<5?pageNo+1:null}
+ }
+ if(!Array.isArray(data.items)||!data.items.every((id,j)=>id===pane.childElementCount+j+1&&id<=23)||data.next!==(pageNo<5?pageNo+1:null))throw Error('Invalid page')
+ for(const id of data.items){
+ let row=document.createElement('div'),name=names[id-1]
+ row.style.cssText='display:flex;gap:14px;align-items:center;height:68px;border-bottom:1px solid #e5eaf2;padding:0 16px'
+ row.innerHTML='<strong style="border-radius:50%;background:'+['#d5efe6','#dce7ff','#ffe6bc'][(id-1)%3]+';width:40px;text-align:center;line-height:40px">'+name[0]+'</strong>'+name+'<span style="margin-left:auto;font-size:15px;color:#53617b">ID '+String(id).padStart(2,'0')+'</span>'
+ pane.append(row)
+ }
+ following=data.next
+ el('received').textContent=pane.childElementCount+' / 23'
+ el('phase').textContent='Page '+pageNo+' received'
+ el('wire').textContent=request+'HTTP 200 OK\n'+JSON.stringify(data)
+ el('explain').textContent=data.items.length+' rows added. '+(following?'The next request will fetch page '+following+'.':'The server returned next = null. Scrolling stops triggering requests.')
+ el('foot').textContent=following?'Scroll down for more ↓':'✓ All 23 students loaded'
+ }catch(err){
+ failed=true;el('phase').textContent='Page '+pageNo+' failed'
+ el('wire').textContent=request+(err.name==='AbortError'?'Timeout after 5 seconds':err.message)
+ el('explain').textContent='No rows added. Retry requests page '+pageNo+' again.'
+ el('foot').innerHTML='Could not load page '+pageNo+' <button id=again>Retry</button>'
+ el('again').onclick=()=>{failed=false;loadRows()}
+ }finally{
+ clearTimeout(timer);waiting=false;el('restart').disabled=false;el('bottom').disabled=failed||following===null
+ }
+}
+pane.onscroll=()=>{if(pane.scrollTop+pane.clientHeight>=pane.scrollHeight-1)loadRows()}
+el('bottom').onclick=()=>pane.scrollTo({top:pane.scrollHeight,behavior:'smooth'})
+el('restart').onclick=beginFeed
+let inserted=false
+function cursorDemo(read){
+ const ids=inserted?[107,106,105,104,103,102,101]:[106,105,104,103,102,101]
+ el('database').innerHTML=ids.map(i=>'<span style="background:'+(i===107?'#ffdfaa':i>=104?'#dce7ff':'#d5efe6')+';padding:9px 14px;border-radius:8px">'+i+(i===104?' · cursor':i===107?' · new':'')+'</span>').join('')
+ el('insertId').disabled=inserted||read;el('readId').disabled=read
+ el('cursorMsg').textContent=inserted?'107 moved 104 from position 3 to position 4. The saved cursor is still 104.':'Blue rows were delivered on page 1. Green rows are older. Insert 107 before fetching page 2 to see the difference.'
+ const a=ids.slice(3,6),b=ids.filter(id=>id<104).slice(0,3)
+ el('offsetResult').textContent=read?a.join(', ')+(inserted?' — 104 repeats. 101 moves to page 3.':' — no duplicate.'):'Page 2 pending'
+ el('keyResult').textContent=read?b.join(', ')+' — all three older records, no duplicate.':'Page 2 pending'
+}
+el('insertId').onclick=()=>{inserted=true;cursorDemo(false)}
+el('clearId').onclick=()=>{inserted=false;cursorDemo(false)}
+el('readId').onclick=()=>cursorDemo(true)
+cursorDemo(false)
+show(location.hash==='#feed'?2:location.hash==='#cursor'?3:0)
+</script></html>
