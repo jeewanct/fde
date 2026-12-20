@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>User Directory</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #172033;
+      background: #f5f7fb;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --ink: #172033;
+      --muted: #64718a;
+      --line: #e4e9f1;
+      --blue: #315fe8;
+      --blue-dark: #244bc0;
+      --surface: #fff;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 18px max(24px, calc((100% - 1120px) / 2));
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: -.02em; }
+    .brand-mark {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      place-items: center;
+      color: white;
+      background: var(--blue);
+      border-radius: 12px;
+      font-size: 15px;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 10px;
+      color: white;
+      background: var(--blue);
+      font-weight: 650;
+      transition: background .15s ease, transform .15s ease;
+    }
+    .button:hover { background: var(--blue-dark); }
+    .button:active { transform: translateY(1px); }
+    .button.secondary { color: #34415a; background: #eef1f7; }
+    .button.secondary:hover { background: #e2e7f0; }
+
+    main { width: min(1120px, calc(100% - 40px)); margin: 48px auto 72px; }
+    .intro { margin-bottom: 30px; }
+    .eyebrow { color: var(--blue); font-size: 12px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 8px 0 8px; font-size: clamp(30px, 5vw, 42px); letter-spacing: -.045em; }
+    .intro p { max-width: 620px; margin: 0; color: var(--muted); line-height: 1.65; }
+
+    .directory {
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: 0 12px 36px rgb(34 49 82 / 5%);
+    }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
+    .section-heading h2 { margin: 0 0 4px; font-size: 19px; letter-spacing: -.02em; }
+    .count { color: var(--muted); font-size: 13px; }
+    .heading-actions { display: flex; align-items: center; gap: 10px; }
+
+    .notice { margin: 0 0 18px; padding: 12px 14px; border-radius: 10px; font-size: 14px; }
+    .notice.error { color: #8d2934; background: #fff0f1; }
+    .notice.success { color: #17684d; background: #eaf8f1; }
+    .notice[hidden] { display: none; }
+
+    .user-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .user-card { min-width: 0; padding: 18px; border: 1px solid var(--line); border-radius: 14px; }
+    .card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .avatar {
+      display: grid;
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      color: #3449a4;
+      background: #edf0ff;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 750;
+    }
+    .user-name { overflow: hidden; margin: 0; font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+    .user-id { margin-top: 3px; color: var(--muted); font-size: 12px; }
+    .user-details { display: grid; gap: 9px; color: #48556d; font-size: 13px; }
+    .detail { overflow-wrap: anywhere; }
+    .detail-label { display: block; margin-bottom: 2px; color: #8993a5; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .loading, .empty { padding: 40px 18px; color: var(--muted); text-align: center; }
+    .loading[hidden], .empty[hidden] { display: none; }
+
+    dialog {
+      width: min(640px, calc(100% - 28px));
+      max-height: min(90vh, 850px);
+      padding: 0;
+      overflow: auto;
+      border: 0;
+      border-radius: 18px;
+      box-shadow: 0 24px 80px rgb(20 30 55 / 26%);
+    }
+    dialog::backdrop { background: rgb(18 27 47 / 52%); backdrop-filter: blur(3px); }
+    .form-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 24px 26px 18px; border-bottom: 1px solid var(--line); }
+    .form-header h2 { margin: 0 0 5px; font-size: 21px; letter-spacing: -.03em; }
+    .form-header p { margin: 0; color: var(--muted); font-size: 13px; }
+    .icon-button { display: grid; width: 34px; height: 34px; place-items: center; border: 0; border-radius: 9px; color: #56627a; background: #f0f2f7; font-size: 20px; }
+    .form-body { display: grid; gap: 20px; padding: 20px 26px; }
+    .form-section h3 { margin: 0 0 12px; color: #46536b; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .field { display: grid; gap: 6px; min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    label { color: #49566e; font-size: 12px; font-weight: 650; }
+    input {
+      width: 100%;
+      min-height: 40px;
+      padding: 9px 11px;
+      border: 1px solid #dce2ec;
+      border-radius: 9px;
+      outline: none;
+      color: var(--ink);
+      background: white;
+      font-size: 13px;
+    }
+    input:focus { border-color: #8299f5; box-shadow: 0 0 0 3px rgb(49 95 232 / 12%); }
+    .form-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 26px 22px; border-top: 1px solid var(--line); }
+    .form-error { margin: 0 26px; color: #a52c39; font-size: 13px; }
+    .form-error[hidden] { display: none; }
+
+    @media (max-width: 850px) { .user-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 580px) {
+      .topbar { padding: 14px 18px; }
+      .topbar .button { min-height: 39px; padding: 0 12px; font-size: 13px; }
+      main { width: min(100% - 28px, 1120px); margin-top: 32px; }
+      .directory { padding: 17px; }
+      .section-heading { align-items: flex-start; }
+      .heading-actions { gap: 6px; }
+      .user-grid { grid-template-columns: 1fr; }
+      .fields { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .form-header, .form-body { padding-right: 18px; padding-left: 18px; }
+      .form-footer { padding-right: 18px; padding-left: 18px; }
+      .form-error { margin-right: 18px; margin-left: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">UD</span><span>User Directory</span></div>
+    <button class="button" id="openAddUser" type="button"><span aria-hidden="true">＋</span> Add user</button>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="pageTitle">
+      <div class="eyebrow">People</div>
+      <h1 id="pageTitle">Your users, all in one place.</h1>
+      <p>Browse the user directory and add a profile whenever someone new joins.</p>
+    </section>
+
+    <section class="directory" aria-labelledby="directoryTitle">
+      <div class="section-heading">
+        <div>
+          <h2 id="directoryTitle">All users</h2>
+          <div class="count" id="userCount">Loading users…</div>
+        </div>
+        <div class="heading-actions">
+          <button class="button secondary" id="refreshUsers" type="button">Refresh</button>
+        </div>
+      </div>
+      <p class="notice error" id="pageError" role="alert" hidden></p>
+      <div class="loading" id="loadingState">Loading your directory…</div>
+      <div class="user-grid" id="userList" aria-live="polite"></div>
+      <div class="empty" id="emptyState" hidden>No users yet. Add the first profile to get started.</div>
+    </section>
+  </main>
+
+  <dialog id="addUserDialog" aria-labelledby="formTitle">
+    <form id="userForm">
+      <div class="form-header">
+        <div>
+          <h2 id="formTitle">Add a user</h2>
+          <p>Enter profile details. Name is required.</p>
+        </div>
+        <button class="icon-button" id="closeDialog" type="button" aria-label="Close form">×</button>
+      </div>
+      <div class="form-body">
+        <section class="form-section">
+          <h3>Basic information</h3>
+          <div class="fields">
+            <div class="field"><label for="name">Name *</label><input id="name" name="name" autocomplete="name" required></div>
+            <div class="field"><label for="username">Username</label><input id="username" name="username" autocomplete="username"></div>
+            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email"></div>
+            <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+            <div class="field full"><label for="website">Website</label><input id="website" name="website" type="text" placeholder="example.com"></div>
+          </div>
+        </section>
+        <section class="form-section">
+          <h3>Address</h3>
+          <div class="fields">
+            <div class="field"><label for="street">Street</label><input id="street" name="street" autocomplete="address-line1"></div>
+            <div class="field"><label for="suite">Suite</label><input id="suite" name="suite"></div>
+            <div class="field"><label for="city">City</label><input id="city" name="city" autocomplete="address-level2"></div>
+            <div class="field"><label for="zipcode">ZIP code</label><input id="zipcode" name="zipcode" autocomplete="postal-code"></div>
+            <div class="field"><label for="latitude">Latitude</label><input id="latitude" name="lat" inputmode="decimal"></div>
+            <div class="field"><label for="longitude">Longitude</label><input id="longitude" name="lng" inputmode="decimal"></div>
+          </div>
+        </section>
+        <section class="form-section">
+          <h3>Company</h3>
+          <div class="fields">
+            <div class="field full"><label for="companyName">Company name</label><input id="companyName" name="companyName"></div>
+            <div class="field full"><label for="catchPhrase">Catch phrase</label><input id="catchPhrase" name="catchPhrase"></div>
+            <div class="field full"><label for="companyBs">Business description</label><input id="companyBs" name="companyBs"></div>
+          </div>
+        </section>
+      </div>
+      <p class="form-error" id="formError" role="alert" hidden></p>
+      <div class="form-footer">
+        <button class="button secondary" id="cancelForm" type="button">Cancel</button>
+        <button class="button" id="saveUser" type="submit">Save user</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const API_BASE_URL = "http://127.0.0.1:8001";
+    const userList = document.querySelector("#userList");
+    const userCount = document.querySelector("#userCount");
+    const loadingState = document.querySelector("#loadingState");
+    const emptyState = document.querySelector("#emptyState");
+    const pageError = document.querySelector("#pageError");
+    const dialog = document.querySelector("#addUserDialog");
+    const form = document.querySelector("#userForm");
+    const formError = document.querySelector("#formError");
+    const saveButton = document.querySelector("#saveUser");
+
+    async function apiRequest(path, options = {}) {
+      const response = await fetch(`${API_BASE_URL}${path}`, {
+        ...options,
+        headers: {
+          ...(options.body ? { "Content-Type": "application/json" } : {}),
+          ...options.headers,
+        },
+      });
+
+      if (!response.ok) {
+        const detail = await response.text();
+        throw new Error(`Request failed (${response.status}): ${detail}`);
+      }
+
+      return response.json();
+    }
+
+    function addDetail(container, label, value) {
+      if (!value) return;
+      const detail = document.createElement("div");
+      detail.className = "detail";
+      const caption = document.createElement("span");
+      caption.className = "detail-label";
+      caption.textContent = label;
+      const text = document.createElement("span");
+      text.textContent = value;
+      detail.append(caption, text);
+      container.append(detail);
+    }
+
+    function createUserCard(user) {
+      const card = document.createElement("article");
+      card.className = "user-card";
+      const top = document.createElement("div");
+      top.className = "card-top";
+      const avatar = document.createElement("div");
+      avatar.className = "avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.textContent = (user.name || "?").trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+      const identity = document.createElement("div");
+      identity.style.minWidth = "0";
+      const name = document.createElement("h3");
+      name.className = "user-name";
+      name.textContent = user.name || `User ${user.id}`;
+      const id = document.createElement("div");
+      id.className = "user-id";
+      id.textContent = `ID ${user.id}`;
+      identity.append(name, id);
+      top.append(avatar, identity);
+
+      const details = document.createElement("div");
+      details.className = "user-details";
+      addDetail(details, "Email", user.email);
+      addDetail(details, "Username", user.username);
+      addDetail(details, "Phone", user.phone);
+      addDetail(details, "City", user.address?.city);
+      addDetail(details, "Company", user.company?.name);
+      card.append(top, details);
+      return card;
+    }
+
+    function setPageError(message) {
+      pageError.textContent = message;
+      pageError.hidden = !message;
+    }
+
+    async function loadUsers() {
+      loadingState.hidden = false;
+      emptyState.hidden = true;
+      setPageError("");
+      try {
+        const users = await apiRequest("/users");
+        userList.replaceChildren(...users.map(createUserCard));
+        userCount.textContent = `${users.length} ${users.length === 1 ? "user" : "users"}`;
+        emptyState.hidden = users.length !== 0;
+      } catch (error) {
+        userList.replaceChildren();
+        userCount.textContent = "Unable to load users";
+        setPageError(`${error.message}. Check that the backend is running on port 8001.`);
+      } finally {
+        loadingState.hidden = true;
+      }
+    }
+
+    function readFields(names) {
+      const values = {};
+      for (const [key, inputName] of Object.entries(names)) {
+        const value = form.elements[inputName].value.trim();
+        if (value) values[key] = value;
+      }
+      return values;
+    }
+
+    function createPayload() {
+      const user = readFields({
+        name: "name",
+        username: "username",
+        email: "email",
+        phone: "phone",
+        website: "website",
+      });
+      const address = readFields({
+        street: "street",
+        suite: "suite",
+        city: "city",
+        zipcode: "zipcode",
+      });
+      const geo = readFields({ lat: "lat", lng: "lng" });
+      if (Object.keys(geo).length) address.geo = geo;
+      if (Object.keys(address).length) user.address = address;
+
+      const company = readFields({
+        name: "companyName",
+        catchPhrase: "catchPhrase",
+        bs: "companyBs",
+      });
+      if (Object.keys(company).length) user.company = company;
+      return user;
+    }
+
+    function closeDialog() {
+      dialog.close();
+      form.reset();
+      formError.hidden = true;
+      formError.textContent = "";
+    }
+
+    document.querySelector("#openAddUser").addEventListener("click", () => {
+      formError.hidden = true;
+      dialog.showModal();
+      form.elements.name.focus();
+    });
+    document.querySelector("#closeDialog").addEventListener("click", closeDialog);
+    document.querySelector("#cancelForm").addEventListener("click", closeDialog);
+    document.querySelector("#refreshUsers").addEventListener("click", loadUsers);
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      saveButton.disabled = true;
+      saveButton.textContent = "Saving…";
+      formError.hidden = true;
+      try {
+        await apiRequest("/users", {
+          method: "POST",
+          body: JSON.stringify(createPayload()),
+        });
+        closeDialog();
+        await loadUsers();
+      } catch (error) {
+        formError.textContent = error.message;
+        formError.hidden = false;
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "Save user";
+      }
+    });
+
+    loadUsers();
+  </script>
+</body>
+</html>

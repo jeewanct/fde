@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>FastAPI User Management API — SQLite Homework</title>
+</head>
+<body>
+  <h1>FastAPI User Management API</h1>
+  <p>Homework brief — SQLite3 edition</p>
+
+  <h2>Objective</h2>
+  <p>Implement the user management API with SQLite using Python's built-in
+  <code>sqlite3</code> module. Keep the existing API operations and user
+  response structure. A new SQLite database is the persistent source of truth.
+  The existing <code>users.json</code> may be imported once to seed an empty
+  database; later API changes must not be written back to that JSON file.</p>
+
+  <h2>Required API operations</h2>
+  <table>
+    <thead><tr><th>Method</th><th>Path</th><th>Expected behavior</th></tr></thead>
+    <tbody>
+      <tr><td>GET</td><td>/users</td><td>Return all saved user records.</td></tr>
+      <tr><td>GET</td><td>/users/{user_id}</td><td>Return the record with the requested ID.</td></tr>
+      <tr><td>POST</td><td>/users</td><td>Create and return a user; assign an ID when omitted.</td></tr>
+      <tr><td>PUT</td><td>/users/{user_id}</td><td>Replace the selected record.</td></tr>
+      <tr><td>PATCH</td><td>/users/{user_id}</td><td>Change supplied fields and preserve other fields.</td></tr>
+      <tr><td>DELETE</td><td>/users/{user_id}</td><td>Delete and return the selected record.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Requirements</h2>
+  <ul>
+    <li>Create the database schema automatically and keep the database file with the SQLite demo.</li>
+    <li>Use the integer user ID as a unique database key.</li>
+    <li>Preserve the complete user response structure, including nested and optional fields.</li>
+    <li>Use parameterized SQL statements for database queries and updates.</li>
+    <li>Keep changes persistent across requests and API restarts.</li>
+    <li>Return 404 for a missing user, 409 for a duplicate ID, and 422 for a non-integer ID.</li>
+    <li>Do not use the JSON file as ongoing storage and do not require a separate database server.</li>
+  </ul>
+
+  <h2>Suggested storage design</h2>
+  <p>A <code>users</code> table may store each user ID as its primary key and
+  the complete record in a text column. Retaining each record payload this way
+  supports nested values and optional properties while SQLite handles storage,
+  uniqueness, and lookups. Keep a one-time import marker so deleted users are
+  not restored from the legacy JSON file after a restart.</p>
+
+  <h2>Run and verify</h2>
+  <p>From <code>Python/FastAPI</code>, install the project's requirements and
+  run the backend:</p>
+  <pre>python3 -m pip install -r requirements.txt
+python3 -m uvicorn homeWork.sqlite3_demo.backend.user_operation:app --host 127.0.0.1 --port 8001 --reload</pre>
+  <p>In a second terminal, serve <code>homeWork/sqlite3_demo/frontend</code>
+  on port 5500 with <code>python3 -m http.server 5500</code>. Open
+  <code>http://127.0.0.1:5500</code> to browse and add users. The API is also
+  available at <code>http://127.0.0.1:8001/docs</code> and through the
+  Postman collection. Verify all six operations, restart the API to confirm
+  persistence, and ensure deleted records do not return from the JSON seed.</p>
+
+  <h2>Completion checklist</h2>
+  <ul>
+    <li>SQLite schema creation and safe one-time seed import.</li>
+    <li>Working list, detail, create, replace, partial-update, and delete routes.</li>
+    <li>Correct status codes, persistent changes, and unchanged response structure.</li>
+    <li>Updated documentation and successful API/Postman verification.</li>
+  </ul>
+</body>
+</html>
